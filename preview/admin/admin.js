@@ -11,10 +11,11 @@
   var DEFAULT_OWNER = 'TOMOOLY';
   var DEFAULT_REPO = 'azhi';
   var DEFAULT_BRANCH = 'main';
+  var QUICK_TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=repo&description=ZAOWU-Studio-CMS';
 
   var state = {
     data: null,
-    blobs: {},       // assetPath (relative to preview/) -> dataURL
+    blobs: {},
     liveHash: '',
     activeTab: 'home',
     activeWorkSlug: 'dao-cheng',
@@ -22,7 +23,7 @@
   };
 
   function loadGhConfig() {
-    var base = { owner: DEFAULT_OWNER, repo: DEFAULT_REPO, branch: DEFAULT_BRANCH, token: '', remember: false };
+    var base = { owner: DEFAULT_OWNER, repo: DEFAULT_REPO, branch: DEFAULT_BRANCH, token: '', remember: true };
     try {
       var ss = sessionStorage.getItem(CFG_KEY);
       if (ss) return Object.assign(base, JSON.parse(ss));
@@ -33,7 +34,7 @@
   }
 
   function saveGhConfig(cfg) {
-    state.gh = Object.assign({ owner: DEFAULT_OWNER, repo: DEFAULT_REPO, branch: DEFAULT_BRANCH, token: '', remember: false }, cfg);
+    state.gh = Object.assign({ owner: DEFAULT_OWNER, repo: DEFAULT_REPO, branch: DEFAULT_BRANCH, token: '', remember: true }, cfg);
     try {
       sessionStorage.setItem(CFG_KEY, JSON.stringify(state.gh));
       if (state.gh.remember) {
@@ -43,6 +44,7 @@
       }
     } catch (e) {}
     updateGhBadge();
+    renderActivePane();
   }
 
   function esc(s) {
@@ -64,23 +66,11 @@
     el.textContent = msg;
     el.classList.add('is-on');
     clearTimeout(el._t);
-    el._t = setTimeout(function () { el.classList.remove('is-on'); }, ms || 2600);
+    el._t = setTimeout(function () { el.classList.remove('is-on'); }, ms || 2800);
   }
 
   function computeHash(d, blobs) {
     return JSON.stringify(d) + '||' + Object.keys(blobs || {}).sort().join(',');
-  }
-
-  function persistDraft() {
-    if (!state.data) return;
-    pruneUnusedBlobs();
-    try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ data: state.data, blobs: state.blobs }));
-    } catch (e) {
-      toast('本地草稿缓存接近浏览器上限，请点击「保存并发布上线」先提交本批图片。', 4200);
-    }
-    updateStatusBadge();
-    updateCounts();
   }
 
   function pruneUnusedBlobs() {
@@ -90,12 +80,24 @@
     });
   }
 
+  function persistDraft() {
+    if (!state.data) return;
+    pruneUnusedBlobs();
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ data: state.data, blobs: state.blobs }));
+    } catch (e) {
+      toast('本地草稿图片占用接近上限，请点击「保存并发布上线」先提交本批图片。', 4200);
+    }
+    updateStatusBadge();
+    updateCounts();
+  }
+
   function updateStatusBadge() {
     var el = document.getElementById('draftStatus');
     if (!el || !state.data) return;
     var dirty = computeHash(state.data, state.blobs) !== state.liveHash;
     el.classList.toggle('is-dirty', dirty);
-    el.querySelector('span').textContent = dirty ? '本地草稿有修改（未发布）' : '已与线上保持同步';
+    el.querySelector('span').textContent = dirty ? '本地草稿有修改（点“保存并发布上线”同步全网）' : '已与线上保持同步';
   }
 
   function updateCounts() {
@@ -108,8 +110,20 @@
   function updateGhBadge() {
     var tag = document.getElementById('ghConnTag');
     if (!tag) return;
-    tag.textContent = state.gh.token ? 'Token 已填' : '未配置';
-    tag.style.color = state.gh.token ? '#10b981' : '';
+    tag.textContent = state.gh.token ? 'Token 已配置' : '未配置';
+    tag.style.color = state.gh.token ? '#10b981' : '#f59e0b';
+  }
+
+  /* ------------------------------------------------------------------------
+     Accessible Button -> File Input Wireup
+     ------------------------------------------------------------------------ */
+  function wireUploadButtons(scopeEl) {
+    scopeEl.querySelectorAll('[data-pick-btn]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var inp = btn.nextElementSibling;
+        if (inp && inp.type === 'file') inp.click();
+      });
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -119,7 +133,7 @@
     opts = opts || {};
     var maxW = opts.maxW || 1680;
     var pngMode = !!opts.keepPng || file.type === 'image/png';
-    var ratio = opts.ratio || 0; // e.g. 820/496 or 820/1012
+    var ratio = opts.ratio || 0;
     return new Promise(function (resolve, reject) {
       var reader = new FileReader();
       reader.onerror = function () { reject(new Error('文件读取失败')); };
@@ -198,6 +212,18 @@
     });
   }
 
+  function tokenNoticeBannerHtml() {
+    if (state.gh.token) return '';
+    return '<div class="adm-notice">' +
+      '<div><strong>提示：修改内容会立即存为本地草稿（可点上方「实时预览草稿 ↗」检验），首次「发布上线」需填写 GitHub Token</strong><br />' +
+      '<span>如果还没配置 Token，可点击右侧按钮一键去 GitHub 生成后粘贴回来，1 分钟搞定。</span></div>' +
+      '<div style="display:flex;gap:8px;">' +
+        '<a class="btn btn--sm" href="' + QUICK_TOKEN_URL + '" target="_blank" rel="noopener">一键生成 Token ↗</a>' +
+        '<button type="button" class="btn btn--sm btn--primary" data-open-settings>粘贴 Token</button>' +
+      '</div>' +
+    '</div>';
+  }
+
   /* ------------------------------------------------------------------------
      Initial Load (studio.json + Draft Check)
      ------------------------------------------------------------------------ */
@@ -259,10 +285,14 @@
     else if (state.activeTab === 'specs') renderSpecsPane();
     else if (state.activeTab === 'pages') renderPagesPane();
     else if (state.activeTab === 'publish') renderPublishPane();
+
+    document.querySelectorAll('[data-open-settings]').forEach(function (b) {
+      b.addEventListener('click', openSettingsModal);
+    });
   }
 
   /* ------------------------------------------------------------------------
-     PANE 1: HOME CONFIG (Hero, Intro, Selected Work 8, Clients)
+     PANE 1: HOME CONFIG
      ------------------------------------------------------------------------ */
   function renderHomePane() {
     var root = document.getElementById('pane-home');
@@ -271,16 +301,13 @@
     var wmap = {};
     d.works.forEach(function (w) { wmap[w.slug] = w; });
 
-    var workOptions = d.works.map(function (w) {
-      return '<option value="' + esc(w.slug) + '">' + esc(w.name) + ' (' + esc(w.slug) + ')</option>';
-    }).join('');
-
     var heroRows = d.heroSlides.map(function (s, idx) {
       return '<div class="order-row" style="grid-template-columns:36px 96px 1fr 1fr auto;">' +
         '<span style="color:var(--mute);font-size:12px;">' + String(idx + 1).padStart(2, '0') + '</span>' +
         '<div style="display:flex;flex-direction:column;gap:4px;">' +
           '<img src="' + esc(imgSrc(s.src)) + '" style="width:96px;height:56px;border-radius:5px;object-fit:cover;" />' +
-          '<label class="btn btn--sm" style="margin:0;height:22px;font-size:11px;justify-content:center;">换图<input type="file" accept="image/*" data-hero-img="' + idx + '" hidden /></label>' +
+          '<button type="button" class="btn btn--sm" data-pick-btn style="height:24px;font-size:11px;">换图</button>' +
+          '<input type="file" accept="image/*" class="vh-file" data-hero-img="' + idx + '" />' +
         '</div>' +
         '<div class="fg" style="margin:0;">' +
           '<label>关联作品 &amp; 标题</label>' +
@@ -323,6 +350,7 @@
 
     root.innerHTML =
       '<div class="pane-hd"><div><h1>首页编排与核心文案</h1><p>完全对应参考站 4 段结构：全屏 Hero 展播 → 工作室宣言 → Selected Work (8 组) → Clients。</p></div></div>' +
+      tokenNoticeBannerHtml() +
       '<div class="card">' +
         '<div class="card-h">工作室主页文案 <small>对应首页第二段大字与 Clients 区块</small></div>' +
         '<div class="fg"><label>页面 Title <span>&lt;title&gt;</span></label><input class="inp" id="hmTitle" value="' + esc(hm.title) + '" /></div>' +
@@ -330,7 +358,7 @@
         '<div class="fg"><label>Clients 区块右栏说明文案</label><textarea class="txa" id="hmClientsCopy" style="min-height:64px;">' + esc(hm.clientsCopy) + '</textarea></div>' +
       '</div>' +
       '<div class="card">' +
-        '<div class="card-h">首页 Selected Work 精选作品排序 <small>已选 ' + hm.selectedSlugs.length + ' 项（建议保持 8 项双列 4 排对齐 RONG）</small></div>' +
+        '<div class="card-h">首页 Selected Work 精选作品排序 <small>已选 ' + hm.selectedSlugs.length + ' 项（建议保持 8 项双列 4 排对齐参考站）</small></div>' +
         '<div class="sel-list" style="margin-bottom:14px;">' + selChecks + '</div>' +
         '<div style="border:1px solid var(--line);border-radius:8px;overflow:hidden;">' + (selOrderRows || '<div style="padding:14px;color:var(--mute)">请至少勾选 1 个作品</div>') + '</div>' +
       '</div>' +
@@ -339,6 +367,7 @@
         '<div style="border:1px solid var(--line);border-radius:8px;overflow:hidden;">' + heroRows + '</div>' +
       '</div>';
 
+    wireUploadButtons(root);
     root.querySelector('#hmTitle').addEventListener('input', function (e) { hm.title = e.target.value; persistDraft(); });
     root.querySelector('#hmIntro').addEventListener('input', function (e) { hm.introStatement = e.target.value; persistDraft(); });
     root.querySelector('#hmClientsCopy').addEventListener('input', function (e) { hm.clientsCopy = e.target.value; persistDraft(); });
@@ -427,7 +456,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     PANE 2: WORKS BENTO ORDER & FULL CASE STUDY EDITOR
+     PANE 2: WORKS BENTO ORDER & CASE EDITOR
      ------------------------------------------------------------------------ */
   function getOrderedWorks() {
     var d = state.data;
@@ -452,7 +481,7 @@
     var listHtml = ordered.map(function (w, idx) {
       var grp = Math.floor(idx / 3) + 1;
       var slotInGrp = idx % 3;
-      var isPortrait = slotInGrp === 0 && (idx + (3 - slotInGrp) <= ordered.length || ordered.length - Math.floor(idx / 3) * 3 >= 3);
+      var isPortrait = slotInGrp === 0 && (ordered.length - Math.floor(idx / 3) * 3 >= 3);
       var slotLabel = isPortrait ? ('G' + grp + ' 竖版') : ('G' + grp + ' 横版');
       var inHome = d.home.selectedSlugs.indexOf(w.slug) !== -1;
       return '<div class="witem' + (w.slug === state.activeWorkSlug ? ' is-on' : '') + '" data-pick-work="' + esc(w.slug) + '">' +
@@ -475,6 +504,7 @@
       '<div class="pane-hd"><div><h1>作品集 Bento 排序与案例编辑</h1><p>左栏顺序直接决定 /works/ 页面每组「1 竖 2 横」Bento 排列；右侧可编辑全部文案、封面图、章节与高清展板，随时新建作品。</p></div>' +
         '<button type="button" class="btn btn--primary" id="btnNewWork">+ 新建作品全案</button>' +
       '</div>' +
+      tokenNoticeBannerHtml() +
       '<div class="works-bench">' +
         '<div class="works-list">' +
           '<div class="works-list-head"><strong>全部作品 (' + ordered.length + ')</strong><span style="font-size:11px;color:var(--mute);">点 ↑↓ 调 Bento 位</span></div>' +
@@ -516,7 +546,6 @@
       return '<label class="chk"><input type="checkbox" data-we-cat="' + c[0] + '"' + (on ? ' checked' : '') + ' />' + c[1] + '</label>';
     }).join('');
 
-    // Gather existing image options for quick cover swap
     var existingPics = [w.cover, w.portraitCover, w.hero].concat(w.deckSlides || []).filter(Boolean);
     (w.chapters || []).forEach(function (ch) { (ch.figs || []).forEach(function (fg) { existingPics.push(fg.src); }); });
     var uniqPics = [];
@@ -561,7 +590,7 @@
           '<div class="fg"><label>章节大标题</label><input class="inp" data-ch-hd="' + ci + '" value="' + esc(ch.heading || '') + '" /></div>' +
         '</div>' +
         '<div class="fg"><label>章节阐述正文</label><textarea class="txa" style="min-height:60px;" data-ch-bd="' + ci + '">' + esc(ch.body || '') + '</textarea></div>' +
-        '<div class="dropzone" data-ch-drop="' + ci + '">+ 点击或拖入图片到第 ' + (ci + 1) + ' 章（支持批量多选）<input type="file" accept="image/*" multiple hidden /></div>' +
+        '<div class="dropzone" data-ch-drop="' + ci + '">+ 点击或拖入图片到第 ' + (ci + 1) + ' 章（支持批量多选）<input type="file" accept="image/*" multiple class="vh-file" /></div>' +
         '<div class="fig-grid">' + figsHtml + '</div>' +
       '</div>';
     }).join('');
@@ -606,25 +635,28 @@
       '</div>' +
     '</div>' +
     '<div class="card">' +
-      '<div class="card-h">三大视觉封面图位 <small>勾选「自动按比例裁切」上传即自动契合 RONG 卡片无白边比例</small></div>' +
+      '<div class="card-h">三大视觉封面图位 <small>勾选「自动按比例裁切」上传即自动契合参考站卡片无白边比例</small></div>' +
       '<div style="margin-bottom:10px;"><label class="chk"><input type="checkbox" id="chkAutoCrop" checked />上传封面时自动居中适配画幅比例（横图 820:496 / 竖图 820:1012）</label></div>' +
       '<div class="grid-3">' +
         '<div class="cover-slot">' +
           '<div style="font-size:12px;font-weight:500;">横版列表封面 (820:496)</div>' +
           '<div class="cover-preview"><img src="' + esc(imgSrc(w.cover)) + '" /></div>' +
-          '<label class="btn btn--sm" style="justify-content:center;">上传替换横版封面<input type="file" accept="image/*" data-cov-up="cover" hidden /></label>' +
+          '<button type="button" class="btn btn--sm" data-pick-btn style="justify-content:center;">上传替换横版封面</button>' +
+          '<input type="file" accept="image/*" class="vh-file" data-cov-up="cover" />' +
           picSelect('cover', w.cover) +
         '</div>' +
         '<div class="cover-slot">' +
           '<div style="font-size:12px;font-weight:500;">Bento 竖版主图 (820:1012)</div>' +
           '<div class="cover-preview cover-preview--p"><img src="' + esc(imgSrc(w.portraitCover || w.cover)) + '" /></div>' +
-          '<label class="btn btn--sm" style="justify-content:center;">上传替换竖版封面<input type="file" accept="image/*" data-cov-up="portraitCover" hidden /></label>' +
+          '<button type="button" class="btn btn--sm" data-pick-btn style="justify-content:center;">上传替换竖版封面</button>' +
+          '<input type="file" accept="image/*" class="vh-file" data-cov-up="portraitCover" />' +
           picSelect('portraitCover', w.portraitCover) +
         '</div>' +
         '<div class="cover-slot">' +
           '<div style="font-size:12px;font-weight:500;">案例页全屏 Hero (16:9)</div>' +
           '<div class="cover-preview"><img src="' + esc(imgSrc(w.hero || w.cover)) + '" /></div>' +
-          '<label class="btn btn--sm" style="justify-content:center;">上传替换案例 Hero<input type="file" accept="image/*" data-cov-up="hero" hidden /></label>' +
+          '<button type="button" class="btn btn--sm" data-pick-btn style="justify-content:center;">上传替换案例 Hero</button>' +
+          '<input type="file" accept="image/*" class="vh-file" data-cov-up="hero" />' +
           picSelect('hero', w.hero) +
         '</div>' +
       '</div>' +
@@ -637,7 +669,8 @@
       '<div class="card-h"><span>高清全屏画册 Lightbox 队列 (' + (w.deckSlides || []).length + 'P)</span>' +
         '<div style="display:flex;gap:8px;">' +
           '<button type="button" class="btn btn--sm" id="btnSyncDeckFromChaps">从上方章节图片一键同步</button>' +
-          '<label class="btn btn--sm btn--primary" style="margin:0;">+ 批量添加画册图片<input type="file" accept="image/*" multiple id="inpAddDeckSlides" hidden /></label>' +
+          '<button type="button" class="btn btn--sm btn--primary" data-pick-btn>+ 批量添加画册图片</button>' +
+          '<input type="file" accept="image/*" multiple id="inpAddDeckSlides" class="vh-file" />' +
         '</div>' +
       '</div>' +
       '<div class="fig-grid" style="grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));">' + deckThumbs + '</div>' +
@@ -647,6 +680,8 @@
   function bindWorkEditorEvents(w) {
     var area = document.getElementById('workEditorArea');
     if (!area) return;
+
+    wireUploadButtons(area);
 
     var previewLink = area.querySelector('#btnPreviewCase');
     if (previewLink) previewLink.addEventListener('click', function () { persistDraft(); });
@@ -685,7 +720,6 @@
       });
     });
 
-    // Cover Uploads & Quick Picks
     area.querySelectorAll('[data-cov-up]').forEach(function (inp) {
       inp.addEventListener('change', function () {
         var f = inp.files && inp.files[0]; if (!f) return;
@@ -714,7 +748,6 @@
       });
     });
 
-    // Chapters add/edit/reorder/delete & figure upload
     area.querySelector('#btnAddChapter').addEventListener('click', function () {
       w.chapters = w.chapters || [];
       w.chapters.push({ label: '新章节', heading: '章节视觉阐述', body: '在这里补充本章节的设计思考与落地细节。', figs: [] });
@@ -795,7 +828,6 @@
       });
     });
 
-    // Deck gallery management
     area.querySelector('#btnSyncDeckFromChaps').addEventListener('click', function () {
       var list = [];
       (w.chapters || []).forEach(function (ch) {
@@ -906,7 +938,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     PANE 3: LETTERING (18) & BRAND MARKS (16)
+     PANE 3: LETTERING & BRAND MARKS
      ------------------------------------------------------------------------ */
   function renderSpecsPane() {
     var root = document.getElementById('pane-specs');
@@ -938,9 +970,11 @@
 
     root.innerHTML =
       '<div class="pane-hd"><div><h1>原创字形标本 &amp; 品牌印记库</h1><p>建议上传白色或浅米色透明背景 PNG，自动呈现在深黑展柜中（支持 /works 横向画廊与首页 Clients 跑马灯）。</p></div></div>' +
+      tokenNoticeBannerHtml() +
       '<div class="card">' +
         '<div class="card-h"><span>Original Lettering 原创字形 (' + d.lettering.length + ' 组)</span>' +
-          '<label class="btn btn--sm btn--primary" style="margin:0;">+ 上传新字形 PNG<input type="file" accept="image/*" multiple id="inpAddLettering" hidden /></label>' +
+          '<button type="button" class="btn btn--sm btn--primary" data-pick-btn>+ 上传新字形 PNG</button>' +
+          '<input type="file" accept="image/*" multiple id="inpAddLettering" class="vh-file" />' +
         '</div>' +
         '<div class="spec-grid">' + fontCards + '</div>' +
       '</div>' +
@@ -948,11 +982,14 @@
         '<div class="card-h"><span>Brand Marks 标志印记 (' + d.marks.length + ' 枚)</span>' +
           '<div style="display:flex;gap:8px;">' +
             '<button type="button" class="btn btn--sm" id="btnSyncMarquee">同步更新首页 Clients 走马灯</button>' +
-            '<label class="btn btn--sm btn--primary" style="margin:0;">+ 上传新标志 PNG<input type="file" accept="image/*" multiple id="inpAddMark" hidden /></label>' +
+            '<button type="button" class="btn btn--sm btn--primary" data-pick-btn>+ 上传新标志 PNG</button>' +
+            '<input type="file" accept="image/*" multiple id="inpAddMark" class="vh-file" />' +
           '</div>' +
         '</div>' +
         '<div class="spec-grid">' + markCards + '</div>' +
       '</div>';
+
+    wireUploadButtons(root);
 
     root.querySelector('#inpAddLettering').addEventListener('change', function (e) {
       var files = Array.prototype.slice.call(e.target.files || []); if (!files.length) return;
@@ -1018,19 +1055,67 @@
   }
 
   /* ------------------------------------------------------------------------
-     PANE 4: ABOUT / SERVICES / FAQ / CONTACT
+     PANE 4: ABOUT / SERVICES / FAQ / CONTACT (100% Editable)
      ------------------------------------------------------------------------ */
   function renderPagesPane() {
     var root = document.getElementById('pane-pages');
     var d = state.data;
     var ct = d.contact;
     var ab = d.about;
+    var sv = d.services;
 
     var statsHtml = ab.stats.map(function (st, i) {
       return '<div style="display:grid;grid-template-columns:80px 70px 1fr;gap:8px;margin-bottom:8px;">' +
         '<input class="inp" type="number" data-st-num="' + i + '" value="' + esc(st.num) + '" />' +
         '<input class="inp" data-st-suf="' + i + '" value="' + esc(st.suffix) + '" placeholder="单位" />' +
         '<input class="inp" data-st-lbl="' + i + '" value="' + esc(st.label) + '" />' +
+      '</div>';
+    }).join('');
+
+    var discHtml = ab.disciplines.map(function (dc, i) {
+      return '<div class="chap-card" style="padding:12px;">' +
+        '<div style="display:grid;grid-template-columns:64px 1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px;">' +
+          '<img src="' + esc(imgSrc(dc.img)) + '" style="width:64px;height:44px;border-radius:5px;object-fit:cover;" />' +
+          '<input class="inp" data-dc-t="' + i + '" value="' + esc(dc.title) + '" placeholder="中文标题" />' +
+          '<input class="inp" data-dc-e="' + i + '" value="' + esc(dc.en) + '" placeholder="英文标签" />' +
+          '<div><button type="button" class="btn btn--sm" data-pick-btn>换图</button><input type="file" accept="image/*" class="vh-file" data-dc-img="' + i + '" /></div>' +
+        '</div>' +
+        '<textarea class="txa" style="min-height:50px;" data-dc-d="' + i + '">' + esc(dc.desc) + '</textarea>' +
+      '</div>';
+    }).join('');
+
+    var msHtml = ab.milestones.map(function (m, i) {
+      return '<div class="chap-card" style="padding:12px;">' +
+        '<div style="display:grid;grid-template-columns:64px 80px 1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px;">' +
+          '<img src="' + esc(imgSrc(m.img)) + '" style="width:64px;height:44px;border-radius:5px;object-fit:cover;" />' +
+          '<input class="inp" data-ms-y="' + i + '" value="' + esc(m.year) + '" />' +
+          '<input class="inp" data-ms-t="' + i + '" value="' + esc(m.title) + '" />' +
+          '<input class="inp" data-ms-e="' + i + '" value="' + esc(m.en) + '" />' +
+          '<div><button type="button" class="btn btn--sm" data-pick-btn>换图</button><input type="file" accept="image/*" class="vh-file" data-ms-img="' + i + '" /></div>' +
+        '</div>' +
+        '<textarea class="txa" style="min-height:48px;" data-ms-d="' + i + '">' + esc(m.desc) + '</textarea>' +
+      '</div>';
+    }).join('');
+
+    var capsHtml = sv.capabilities.map(function (c, i) {
+      return '<div class="chap-card" style="padding:12px;">' +
+        '<div style="display:grid;grid-template-columns:64px 1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px;">' +
+          '<img src="' + esc(imgSrc(c.img)) + '" style="width:64px;height:44px;border-radius:5px;object-fit:cover;" />' +
+          '<input class="inp" data-cp-t="' + i + '" value="' + esc(c.title) + '" />' +
+          '<input class="inp" data-cp-e="' + i + '" value="' + esc(c.en) + '" />' +
+          '<div><button type="button" class="btn btn--sm" data-pick-btn>换图</button><input type="file" accept="image/*" class="vh-file" data-cp-img="' + i + '" /></div>' +
+        '</div>' +
+        '<input class="inp" style="margin-bottom:6px;" data-cp-l="' + i + '" value="' + esc(c.lead) + '" placeholder="核心金句" />' +
+        '<textarea class="txa" style="min-height:48px;margin-bottom:6px;" data-cp-d="' + i + '">' + esc(c.desc) + '</textarea>' +
+        '<input class="inp" data-cp-tags="' + i + '" value="' + esc((c.tags || []).join(' / ')) + '" placeholder="交付标签，以 / 分隔" />' +
+      '</div>';
+    }).join('');
+
+    var stepsHtml = sv.steps.map(function (s, i) {
+      return '<div class="grid-3" style="margin-bottom:8px;">' +
+        '<input class="inp" data-sp-t="' + i + '" value="' + esc(s.title) + '" />' +
+        '<input class="inp" data-sp-e="' + i + '" value="' + esc(s.en) + '" />' +
+        '<input class="inp" data-sp-d="' + i + '" value="' + esc(s.desc) + '" />' +
       '</div>';
     }).join('');
 
@@ -1045,7 +1130,8 @@
     }).join('');
 
     root.innerHTML =
-      '<div class="pane-hd"><div><h1>关于 / 服务 / FAQ 与联系方式</h1><p>全站 Footer 联系信息、关于页数据与常用问答一站维护。</p></div></div>' +
+      '<div class="pane-hd"><div><h1>关于 / 服务 / FAQ 与联系方式</h1><p>全站 Footer 联系信息、关于页简介与年表、服务能力矩阵及 FAQ 常见问答全部可直接修改。</p></div></div>' +
+      tokenNoticeBannerHtml() +
       '<div class="card">' +
         '<div class="card-h">全站 Contact 页脚与个人品牌名称</div>' +
         '<div class="grid-3">' +
@@ -1060,16 +1146,28 @@
         '<div class="fg"><label>Contact 左侧导语</label><textarea class="txa" id="ctLead" style="min-height:60px;">' + esc(ct.lead) + '</textarea></div>' +
       '</div>' +
       '<div class="card">' +
-        '<div class="card-h">About 关于页主文案与 4 项数据指标</div>' +
+        '<div class="card-h">About 关于页主文案、个人简介与数字指标</div>' +
         '<div class="fg"><label>About 页大标题</label><textarea class="txa" id="abIntro">' + esc(ab.introStatement) + '</textarea></div>' +
+        '<div class="fg"><label>Principal 个人简介（每行一段）</label><textarea class="txa" id="abBio" style="min-height:90px;">' + esc(ab.bioParagraphs.map(function (p) { return p.replace(/<[^>]+>/g, ''); }).join('\n')) + '</textarea></div>' +
         '<div class="fg"><label>Join Us 说明文案</label><input class="inp" id="abJoin" value="' + esc(ab.joinCopy) + '" /></div>' +
         '<div class="fg"><label>4 项数字战绩（数字 / 后缀 / 标签）</label>' + statsHtml + '</div>' +
       '</div>' +
       '<div class="card">' +
-        '<div class="card-h">Services &amp; FAQ 常见问答 (' + d.faq.items.length + ' 条)</div>' +
-        '<div class="fg"><label>Services 页首大标题</label><textarea class="txa" id="svIntro">' + esc(d.services.introStatement) + '</textarea></div>' +
+        '<div class="card-h">About 核心专长 (4 项) 与发展年表 (5 年份)</div>' +
+        discHtml + msHtml +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="card-h">Services 交付体系：大标题、6 大能力与 6 步流程</div>' +
+        '<div class="fg"><label>Services 页首大标题</label><textarea class="txa" id="svIntro">' + esc(sv.introStatement) + '</textarea></div>' +
+        capsHtml +
+        '<div class="fg"><label>六步标准工作流（标题 / 英文 / 说明）</label>' + stepsHtml + '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="card-h">FAQ 常见问答 (' + d.faq.items.length + ' 条)</div>' +
         faqHtml +
       '</div>';
+
+    wireUploadButtons(root);
 
     root.querySelector('#ctPhoneDisp').addEventListener('input', function (e) { ct.phoneDisplay = e.target.value; persistDraft(); });
     root.querySelector('#ctPhoneRaw').addEventListener('input', function (e) { ct.phoneRaw = e.target.value; persistDraft(); });
@@ -1081,8 +1179,12 @@
     root.querySelector('#stCopy').addEventListener('input', function (e) { d.studio.footerCopyright = e.target.value; persistDraft(); });
     root.querySelector('#stLoc').addEventListener('input', function (e) { d.studio.footerLocation = e.target.value; persistDraft(); });
     root.querySelector('#abIntro').addEventListener('input', function (e) { ab.introStatement = e.target.value; persistDraft(); });
+    root.querySelector('#abBio').addEventListener('input', function (e) {
+      ab.bioParagraphs = e.target.value.split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+      persistDraft();
+    });
     root.querySelector('#abJoin').addEventListener('input', function (e) { ab.joinCopy = e.target.value; persistDraft(); });
-    root.querySelector('#svIntro').addEventListener('input', function (e) { d.services.introStatement = e.target.value; persistDraft(); });
+    root.querySelector('#svIntro').addEventListener('input', function (e) { sv.introStatement = e.target.value; persistDraft(); });
 
     root.querySelectorAll('[data-st-num]').forEach(function (inp) {
       inp.addEventListener('input', function () { ab.stats[+inp.getAttribute('data-st-num')].num = parseInt(inp.value, 10) || 0; persistDraft(); });
@@ -1093,15 +1195,61 @@
     root.querySelectorAll('[data-st-lbl]').forEach(function (inp) {
       inp.addEventListener('input', function () { ab.stats[+inp.getAttribute('data-st-lbl')].label = inp.value; persistDraft(); });
     });
-    root.querySelectorAll('[data-fq-q]').forEach(function (inp) {
-      inp.addEventListener('input', function () { d.faq.items[+inp.getAttribute('data-fq-q')].q = inp.value; persistDraft(); });
+
+    root.querySelectorAll('[data-dc-t]').forEach(function (el) { el.addEventListener('input', function () { ab.disciplines[+el.getAttribute('data-dc-t')].title = el.value; persistDraft(); }); });
+    root.querySelectorAll('[data-dc-e]').forEach(function (el) { el.addEventListener('input', function () { ab.disciplines[+el.getAttribute('data-dc-e')].en = el.value; persistDraft(); }); });
+    root.querySelectorAll('[data-dc-d]').forEach(function (el) { el.addEventListener('input', function () { ab.disciplines[+el.getAttribute('data-dc-d')].desc = el.value; persistDraft(); }); });
+    root.querySelectorAll('[data-dc-img]').forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        var f = inp.files && inp.files[0]; if (!f) return;
+        var i = +inp.getAttribute('data-dc-img');
+        processImageFile(f, { maxW: 1200 }).then(function (r) {
+          var p = makeUploadPath('disc-' + (i + 1), r.ext); state.blobs[p] = r.dataUrl; ab.disciplines[i].img = p; persistDraft(); renderPagesPane();
+        });
+      });
     });
-    root.querySelectorAll('[data-fq-en]').forEach(function (inp) {
-      inp.addEventListener('input', function () { d.faq.items[+inp.getAttribute('data-fq-en')].en = inp.value; persistDraft(); });
+
+    root.querySelectorAll('[data-ms-y]').forEach(function (el) { el.addEventListener('input', function () { ab.milestones[+el.getAttribute('data-ms-y')].year = el.value; persistDraft(); }); });
+    root.querySelectorAll('[data-ms-t]').forEach(function (el) { el.addEventListener('input', function () { ab.milestones[+el.getAttribute('data-ms-t')].title = el.value; persistDraft(); }); });
+    root.querySelectorAll('[data-ms-e]').forEach(function (el) { el.addEventListener('input', function () { ab.milestones[+el.getAttribute('data-ms-e')].en = el.value; persistDraft(); }); });
+    root.querySelectorAll('[data-ms-d]').forEach(function (el) { el.addEventListener('input', function () { ab.milestones[+el.getAttribute('data-ms-d')].desc = el.value; persistDraft(); }); });
+    root.querySelectorAll('[data-ms-img]').forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        var f = inp.files && inp.files[0]; if (!f) return;
+        var i = +inp.getAttribute('data-ms-img');
+        processImageFile(f, { maxW: 1200 }).then(function (r) {
+          var p = makeUploadPath('ms-' + (i + 1), r.ext); state.blobs[p] = r.dataUrl; ab.milestones[i].img = p; persistDraft(); renderPagesPane();
+        });
+      });
     });
-    root.querySelectorAll('[data-fq-a]').forEach(function (tx) {
-      tx.addEventListener('input', function () { d.faq.items[+tx.getAttribute('data-fq-a')].a = tx.value; persistDraft(); });
+
+    root.querySelectorAll('[data-cp-t]').forEach(function (el) { el.addEventListener('input', function () { sv.capabilities[+el.getAttribute('data-cp-t')].title = el.value; persistDraft(); }); });
+    root.querySelectorAll('[data-cp-e]').forEach(function (el) { el.addEventListener('input', function () { sv.capabilities[+el.getAttribute('data-cp-e')].en = el.value; persistDraft(); }); });
+    root.querySelectorAll('[data-cp-l]').forEach(function (el) { el.addEventListener('input', function () { sv.capabilities[+el.getAttribute('data-cp-l')].lead = el.value; persistDraft(); }); });
+    root.querySelectorAll('[data-cp-d]').forEach(function (el) { el.addEventListener('input', function () { sv.capabilities[+el.getAttribute('data-cp-d')].desc = el.value; persistDraft(); }); });
+    root.querySelectorAll('[data-cp-tags]').forEach(function (el) {
+      el.addEventListener('input', function () {
+        sv.capabilities[+el.getAttribute('data-cp-tags')].tags = el.value.split(/[\/,，]/).map(function (s) { return s.trim(); }).filter(Boolean);
+        persistDraft();
+      });
     });
+    root.querySelectorAll('[data-cp-img]').forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        var f = inp.files && inp.files[0]; if (!f) return;
+        var i = +inp.getAttribute('data-cp-img');
+        processImageFile(f, { maxW: 1200 }).then(function (r) {
+          var p = makeUploadPath('cap-' + (i + 1), r.ext); state.blobs[p] = r.dataUrl; sv.capabilities[i].img = p; persistDraft(); renderPagesPane();
+        });
+      });
+    });
+
+    root.querySelectorAll('[data-sp-t]').forEach(function (el) { el.addEventListener('input', function () { sv.steps[+el.getAttribute('data-sp-t')].title = el.value; persistDraft(); }); });
+    root.querySelectorAll('[data-sp-e]').forEach(function (el) { el.addEventListener('input', function () { sv.steps[+el.getAttribute('data-sp-e')].en = el.value; persistDraft(); }); });
+    root.querySelectorAll('[data-sp-d]').forEach(function (el) { el.addEventListener('input', function () { sv.steps[+el.getAttribute('data-sp-d')].desc = el.value; persistDraft(); }); });
+
+    root.querySelectorAll('[data-fq-q]').forEach(function (inp) { inp.addEventListener('input', function () { d.faq.items[+inp.getAttribute('data-fq-q')].q = inp.value; persistDraft(); }); });
+    root.querySelectorAll('[data-fq-en]').forEach(function (inp) { inp.addEventListener('input', function () { d.faq.items[+inp.getAttribute('data-fq-en')].en = inp.value; persistDraft(); }); });
+    root.querySelectorAll('[data-fq-a]').forEach(function (tx) { tx.addEventListener('input', function () { d.faq.items[+tx.getAttribute('data-fq-a')].a = tx.value; persistDraft(); }); });
   }
 
   /* ------------------------------------------------------------------------
@@ -1110,23 +1258,24 @@
   function renderPublishPane() {
     var root = document.getElementById('pane-publish');
     root.innerHTML =
-      '<div class="pane-hd"><div><h1>零服务器直连 GitHub 自动发布说明</h1><p>后台不存任何密码或秘钥在代码中；Token 仅保留在你自己设备的浏览器内，通过 GitHub 官方 REST API 原子提交修改与新上传图片。</p></div></div>' +
+      '<div class="pane-hd"><div><h1>零服务器直连 GitHub 自动发布说明</h1><p>后台不存任何密码或秘钥在代码中；Token 仅保留在你自己设备的浏览器内，通过 GitHub 官方 REST API 一次树提交同步全部静态页面与图片。</p></div></div>' +
       '<div class="card">' +
-        '<div class="card-h">如何 1 分钟生成专属授权 Token</div>' +
-        '<ol style="padding-left:18px;color:rgba(255,255,255,.82);line-height:1.9;">' +
-          '<li>登录你的 GitHub 账号（<strong>' + esc(state.gh.owner) + '</strong>），右上角头像 → <strong>Settings</strong> → 底部左侧 <strong>Developer settings</strong>。</li>' +
-          '<li>选择 <strong>Personal access tokens → Fine-grained tokens → Generate new token</strong>。</li>' +
-          '<li><strong>Repository access</strong> 仅勾选 <strong>Only select repositories → ' + esc(state.gh.owner + '/' + state.gh.repo) + '</strong>（最小安全权限）。</li>' +
-          '<li>在 <strong>Permissions → Repository permissions</strong> 中将 <strong>Contents</strong> 设为 <strong>Read and write</strong>（及 Pages Read 查看构建状态），生成并复制该 Token。</li>' +
-          '<li>点击上方 <strong>「GitHub 设置」</strong> 粘贴 Token，随后任意修改作品图文并点击右上角橙色 <strong>「保存并发布上线」</strong> 即可全自动更新线上站点。</li>' +
+        '<div class="card-h">最简单 30 秒生成专属 Token</div>' +
+        '<ol style="padding-left:18px;color:rgba(255,255,255,.84);line-height:2;">' +
+          '<li>在已登录 GitHub 账号（<strong>' + esc(state.gh.owner) + '</strong>）的浏览器中，直接点击：<a href="' + QUICK_TOKEN_URL + '" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;">打开 GitHub 一键新建授权 Token 页面 ↗</a>（已预填 <code>repo</code> 读写权限）。</li>' +
+          '<li>页面底部直接点绿色按钮 <strong>Generate token</strong>，复制生成的 <code>ghp_...</code>（或 Fine-grained <code>github_pat_...</code>）。</li>' +
+          '<li>点击下方 <strong>「粘贴 Token 到后台」</strong>，点测试权限提示绿色 ✅ 后点保存。</li>' +
+          '<li>之后改完任何图文字体、排序或新增作品，点击右上角 <strong>「保存并发布上线」</strong>，15 秒内全网生效！</li>' +
         '</ol>' +
-        '<div style="margin-top:16px;display:flex;gap:10px;"><button type="button" class="btn btn--primary" id="btnOpenSettings2">打开 GitHub Token 设置弹窗</button></div>' +
+        '<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">' +
+          '<a class="btn" href="' + QUICK_TOKEN_URL + '" target="_blank" rel="noopener">1. 去 GitHub 一键生成 Token ↗</a>' +
+          '<button type="button" class="btn btn--primary" data-open-settings>2. 粘贴 Token 到后台</button>' +
+        '</div>' +
       '</div>';
-    root.querySelector('#btnOpenSettings2').addEventListener('click', openSettingsModal);
   }
 
   /* ------------------------------------------------------------------------
-     MODALS: Settings + Publish Pipeline
+     MODALS: Settings + Fast Inline-Tree Publish Pipeline
      ------------------------------------------------------------------------ */
   var modalBg = document.getElementById('modalBg');
   var modalBox = document.getElementById('modalBox');
@@ -1146,13 +1295,14 @@
     var g = state.gh;
     openModal(
       '<div class="card-h"><span>GitHub 仓库发布配置</span><button type="button" class="btn btn--sm" id="mClose">关闭</button></div>' +
+      '<p style="font-size:12px;color:var(--mute);margin-bottom:12px;">若还没有 Token，可点 <a href="' + QUICK_TOKEN_URL + '" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;">这里直达 GitHub 生成页面 ↗</a>（已预选所需权限，生成后复制粘贴到下方）。</p>' +
       '<div class="grid-3">' +
         '<div class="fg"><label>Owner</label><input class="inp" id="ghOwner" value="' + esc(g.owner) + '" /></div>' +
         '<div class="fg"><label>Repo</label><input class="inp" id="ghRepo" value="' + esc(g.repo) + '" /></div>' +
         '<div class="fg"><label>Branch</label><input class="inp" id="ghBranch" value="' + esc(g.branch) + '" /></div>' +
       '</div>' +
-      '<div class="fg"><label>GitHub Token (Fine-grained PAT / Classic repo) <span>仅存本地浏览器</span></label><input type="password" class="inp" id="ghToken" value="' + esc(g.token) + '" placeholder="github_pat_... 或 ghp_..." /></div>' +
-      '<div class="fg"><label class="chk"><input type="checkbox" id="ghRem"' + (g.remember ? ' checked' : '') + ' />在此个人设备上记住 Token（仅自己电脑建议勾选）</label></div>' +
+      '<div class="fg"><label>GitHub Token <span>仅存本地浏览器</span></label><input type="password" class="inp" id="ghToken" value="' + esc(g.token) + '" placeholder="ghp_... 或 github_pat_..." /></div>' +
+      '<div class="fg"><label class="chk"><input type="checkbox" id="ghRem"' + (g.remember ? ' checked' : '') + ' />在此个人设备上记住 Token</label></div>' +
       '<div id="ghTestMsg" style="font-size:12px;color:var(--mute);min-height:20px;margin-bottom:12px;"></div>' +
       '<div style="display:flex;justify-content:space-between;gap:10px;">' +
         '<button type="button" class="btn" id="btnTestGh">测试仓库写权限</button>' +
@@ -1186,7 +1336,7 @@
               msgEl.style.color = canPush ? '#10b981' : '#f59e0b';
               msgEl.textContent = canPush
                 ? ('✅ 已连接仓库 ' + info.full_name + '（具备推送权限）')
-                : ('⚠ 已连上 ' + info.full_name + '，但当前 Token 缺少写入(Contents Write)权限');
+                : ('⚠ 已连上 ' + info.full_name + '，但当前 Token 缺少写入权限');
             })
             .catch(function (err) {
               msgEl.style.color = '#ef4444';
@@ -1217,15 +1367,6 @@
       });
   }
 
-  function utf8ToBase64(str) {
-    var bytes = new TextEncoder().encode(str);
-    var bin = '';
-    for (var i = 0; i < bytes.length; i += 0x8000) {
-      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-    }
-    return btoa(bin);
-  }
-
   function openPublishModal() {
     if (!state.gh.token) {
       toast('请先填写 GitHub 发布 Token');
@@ -1250,7 +1391,7 @@
 
         btn.addEventListener('click', function () {
           btn.disabled = true;
-          logEl.textContent = '[1/5] 正在读取远端最新提交...';
+          logEl.textContent = '[1/4] 正在读取远端最新提交...';
           var cfg = state.gh;
           var basePrefix = '/repos/' + cfg.owner + '/' + cfg.repo;
           var commitMsg = box.querySelector('#pubMsg').value.trim() || 'cms: update preview portfolio';
@@ -1263,22 +1404,11 @@
             String(now.getMinutes()).padStart(2, '0');
 
           var htmlFiles = window.ZWBuilder.buildFullFiles(state.data);
-          var allPayloads = [];
-          uploadKeys.forEach(function (k) {
-            var b64 = String(state.blobs[k]).replace(/^data:[^;]+;base64,/, '');
-            allPayloads.push({ repoPath: 'preview/' + k, content: b64, encoding: 'base64' });
-          });
-          allPayloads.push({
-            repoPath: 'preview/data/studio.json',
-            content: utf8ToBase64(JSON.stringify(state.data, null, 2)),
-            encoding: 'base64'
-          });
+          var treeEntries = [
+            { path: 'preview/data/studio.json', mode: '100644', type: 'blob', content: JSON.stringify(state.data, null, 2) }
+          ];
           Object.keys(htmlFiles).forEach(function (relPath) {
-            allPayloads.push({
-              repoPath: 'preview/' + relPath,
-              content: utf8ToBase64(htmlFiles[relPath]),
-              encoding: 'base64'
-            });
+            treeEntries.push({ path: 'preview/' + relPath, mode: '100644', type: 'blob', content: htmlFiles[relPath] });
           });
 
           var headSha = '', baseTreeSha = '';
@@ -1289,38 +1419,34 @@
             })
             .then(function (commit) {
               baseTreeSha = commit.tree.sha;
-              log('[2/5] 准备写入 ' + allPayloads.length + ' 个文件 Blob...');
-              var treeEntries = [];
+              if (!uploadKeys.length) {
+                log('[2/4] 无需上传新图片，准备一次性提交 ' + treeEntries.length + ' 项页面与配置...');
+                return treeEntries;
+              }
+              log('[2/4] 正在上传 ' + uploadKeys.length + ' 张新图片...');
               var chain = Promise.resolve();
-              var idx = 0;
-              // Process cleanly in batches of 4
-              function nextBatch() {
-                if (idx >= allPayloads.length) return Promise.resolve();
-                var batch = allPayloads.slice(idx, idx + 4);
-                idx += 4;
-                return Promise.all(batch.map(function (item) {
+              uploadKeys.forEach(function (k, idx) {
+                chain = chain.then(function () {
+                  var b64 = String(state.blobs[k]).replace(/^data:[^;]+;base64,/, '');
                   return ghFetch(cfg, basePrefix + '/git/blobs', {
                     method: 'POST',
-                    body: JSON.stringify({ content: item.content, encoding: item.encoding })
+                    body: JSON.stringify({ content: b64, encoding: 'base64' })
                   }).then(function (b) {
-                    treeEntries.push({ path: item.repoPath, mode: '100644', type: 'blob', sha: b.sha });
+                    treeEntries.push({ path: 'preview/' + k, mode: '100644', type: 'blob', sha: b.sha });
+                    log('  图片上传 ' + (idx + 1) + ' / ' + uploadKeys.length + ' (' + k.split('/').pop() + ')');
                   });
-                })).then(function () {
-                  log('  已上传 ' + Math.min(idx, allPayloads.length) + ' / ' + allPayloads.length);
-                  return nextBatch();
                 });
-              }
-              return chain.then(nextBatch).then(function () { return treeEntries; });
+              });
+              return chain.then(function () { return treeEntries; });
             })
-            .then(function (treeEntries) {
-              log('[3/5] 正在构建 Git Tree...');
+            .then(function (entries) {
+              log('[3/4] 正在写入 Git Tree 与 Commit...');
               return ghFetch(cfg, basePrefix + '/git/trees', {
                 method: 'POST',
-                body: JSON.stringify({ base_tree: baseTreeSha, tree: treeEntries })
+                body: JSON.stringify({ base_tree: baseTreeSha, tree: entries })
               });
             })
             .then(function (tree) {
-              log('[4/5] 正在创建 Commit...');
               return ghFetch(cfg, basePrefix + '/git/commits', {
                 method: 'POST',
                 body: JSON.stringify({ message: commitMsg, tree: tree.sha, parents: [headSha] })
@@ -1337,14 +1463,14 @@
               state.blobs = {};
               state.liveHash = computeHash(state.data, {});
               persistDraft();
-              log('[5/5] 正在等待 GitHub Pages 构建上线（约 15–30 秒）...');
+              log('[4/4] 正在等待 GitHub Pages 构建上线（约 15–30 秒）...');
               var tries = 0;
               function pollPages() {
                 tries++;
                 setTimeout(function () {
                   ghFetch(cfg, basePrefix + '/pages/builds/latest').then(function (b) {
                     if (b.commit === sha && b.status === 'built') {
-                      log('🎉 GitHub Pages 已构建生效！可打开线上网址强制刷新查看效果。');
+                      log('🎉 GitHub Pages 已构建生效！可打开线上网址查看最新修改。');
                       btn.textContent = '发布完成 ✓';
                     } else if (b.commit === sha && b.status === 'errored') {
                       log('⚠ Pages 构建提示错误，请去 GitHub Actions 查看。');
@@ -1356,7 +1482,8 @@
                       log('⏳ 仓库提交已完成，GitHub Pages 将在 1 分钟内自动完成同步。');
                     }
                   }).catch(function () {
-                    log('✅ 已完成代码推送！请稍候 30 秒刷新线上站点。');
+                    log('✅ 已完成仓库推送！请稍候 30 秒刷新线上站点。');
+                    btn.textContent = '推送成功 ✓';
                   });
                 }, 3500);
               }
@@ -1387,6 +1514,10 @@
     a.download = 'studio.json';
     a.click();
     toast('已导出 studio.json');
+  });
+
+  document.getElementById('btnImportJson').addEventListener('click', function () {
+    document.getElementById('inpImportJson').click();
   });
 
   document.getElementById('inpImportJson').addEventListener('change', function (e) {

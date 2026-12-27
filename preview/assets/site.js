@@ -91,7 +91,7 @@
           docEl.classList.remove('first', 'pt-in', 'pt-out');
 
           var draftBanner = document.createElement('div');
-          draftBanner.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:450;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:#ff4200;color:#fff;font-size:12px;font-weight:600;letter-spacing:.03em;box-shadow:0 8px 24px rgba(0,0,0,.45);';
+          draftBanner.style.cssText = 'position:fixed;right:24px;top:92px;z-index:450;display:flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;background:rgba(255,66,0,.94);color:#fff;font-size:12px;font-weight:600;letter-spacing:.03em;box-shadow:0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(8px);';
           draftBanner.innerHTML = '<span>本地草稿预览 · 未发布上线</span><a href="' + ROOT + 'admin/index.html" style="padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.35);color:#fff;">返回后台</a>';
           document.body.appendChild(draftBanner);
         }
