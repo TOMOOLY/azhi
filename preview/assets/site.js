@@ -1,7 +1,7 @@
 /* ==========================================================================
-   造物设 · ZAOWU DESIGN — Interactive Studio Engine
-   WebGL2/1 chromatic showreel, spring cursor, inertial scroll, sticky lists,
-   scroll-pinned lettering gallery, deck lightbox & page transitions.
+   造物设® ZAOWU DESIGN — Interactive Studio Engine
+   WebGL chromatic prism showreel, spring cursor, card micro-parallax,
+   scroll luminosity, horizontal lettering gallery, sticky lists & lightbox.
    ========================================================================== */
 (function () {
   'use strict';
@@ -11,9 +11,6 @@
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  /* ------------------------------------------------------------------------
-     Complete Multi-Slide Project & Specimen Registry (All 15 Works + Types)
-     ------------------------------------------------------------------------ */
   function seq(prefix, count, ext) {
     var out = [];
     for (var i = 1; i <= count; i++) {
@@ -29,6 +26,9 @@
     return out;
   }
 
+  /* ------------------------------------------------------------------------
+     Complete Slide Deck Registry (15 Brand Works + 18 Lettering + 16 Marks)
+     ------------------------------------------------------------------------ */
   var DECKS = {
     'dao-cheng': {
       title: '稻成酸菜鱼 · dab-pa 品牌重塑全案',
@@ -94,21 +94,26 @@
       title: '笨小六 · 下饭湘菜国风 IP 与 3D 门头',
       meta: '餐饮连锁 · 原创 IP 建模 / 门头与堂食空间 · 4P',
       slides: [
-        ROOT + 'assets/img/brands/ben-xiao-liu.jpg',
-        ROOT + 'assets/img/brands/ben-xiao-liu-3d.jpg',
         ROOT + '../job/w-ben-xiao-liu-1.jpg',
-        ROOT + '../job/w-ben-xiao-liu-2.jpg'
+        ROOT + 'assets/img/brands/ben-xiao-liu-3d.jpg',
+        ROOT + '../job/w-ben-xiao-liu-2.jpg',
+        ROOT + 'assets/img/brands/ben-xiao-liu.jpg'
       ]
     },
     'mei-wei': {
       title: '美味美锅 · 川香锅图腾与熊猫 IP 包装',
-      meta: '餐饮 / 零食 · 山水图腾 / 熊猫 IP / 印章 · 1P',
-      slides: [ROOT + 'assets/img/brands/mei-wei-mei-guo.jpg']
+      meta: '餐饮 / 零食 · 山水图腾 / 熊猫 IP / 印章 · 2P',
+      slides: [ROOT + 'assets/img/brands/mei-wei-mei-guo.jpg', ROOT + 'assets/img/covers/l-mei-wei.jpg']
     },
     'ye-zhi-qing': {
       title: '椰知卿 & 原创商业绘本 · 自然美学食研所',
-      meta: '茶饮礼盒 & 原创商业绘本插画 · 2P',
-      slides: [ROOT + 'assets/img/brands/ye-zhi-qing.jpg', ROOT + 'assets/img/brands/illustration.jpg']
+      meta: '茶饮礼盒 & 原创商业绘本插画 · 4P',
+      slides: [
+        ROOT + '../job/p7.jpg',
+        ROOT + '../job/p8.jpg',
+        ROOT + '../job/p6.jpg',
+        ROOT + 'assets/img/brands/ye-zhi-qing.jpg'
+      ]
     },
     'fonts': {
       title: '商业原创字形标本库 · CUSTOM LETTERING',
@@ -140,7 +145,7 @@
         docEl.classList.add('pt-out');
         setTimeout(function () {
           docEl.classList.remove('pt-out');
-        }, 950);
+        }, 880);
       });
     });
   }
@@ -148,7 +153,6 @@
   if (pl && docEl.classList.contains('first')) {
     var numEl = pl.querySelector('.pl-num');
     var barEl = pl.querySelector('.pl-bar');
-    var pct = 0;
     var finished = false;
     var startT = performance.now();
 
@@ -165,15 +169,15 @@
         setTimeout(function () {
           pl.style.display = 'none';
           docEl.classList.remove('first');
-        }, 1150);
-      }, 180);
+        }, 1050);
+      }, 120);
     }
 
     function tickPreloader(now) {
       if (finished) return;
-      var t = Math.min(1, (now - startT) / 920);
+      var t = Math.min(1, (now - startT) / 760);
       var eased = 1 - Math.pow(1 - t, 3);
-      pct = Math.round(eased * 100);
+      var pct = Math.round(eased * 100);
       if (numEl) numEl.textContent = (pct < 10 ? '00' : pct < 100 ? '0' : '') + pct + '%';
       if (barEl) barEl.style.transform = 'scaleX(' + eased.toFixed(4) + ')';
       if (t < 1) {
@@ -183,7 +187,7 @@
       }
     }
     requestAnimationFrame(tickPreloader);
-    setTimeout(finishPreloader, 1600);
+    setTimeout(finishPreloader, 1300);
   }
 
   window.addEventListener('pageshow', function (e) {
@@ -213,11 +217,11 @@
     docEl.classList.add('is-leaving');
     setTimeout(function () {
       window.location.href = dest.href;
-    }, reduced ? 20 : 620);
+    }, reduced ? 20 : 540);
   });
 
   /* ------------------------------------------------------------------------
-     Header Solid/Hide & Live Shanghai Clock & Mobile Overlay Menu
+     Header Solid/Hide & Mobile Overlay Menu
      ------------------------------------------------------------------------ */
   var hd = document.querySelector('.hd');
   var lastY = window.scrollY || 0;
@@ -234,21 +238,6 @@
   }
   window.addEventListener('scroll', updateHeader, { passive: true });
   updateHeader();
-
-  var clockEls = document.querySelectorAll('[data-clock]');
-  if (clockEls.length) {
-    var drawClock = function () {
-      try {
-        var fmt = new Intl.DateTimeFormat('en-GB', {
-          timeZone: 'Asia/Shanghai',
-          hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-        }).format(new Date());
-        clockEls.forEach(function (el) { el.textContent = 'SH ' + fmt; });
-      } catch (e) {}
-    };
-    drawClock();
-    setInterval(drawClock, 1000);
-  }
 
   var menu = document.querySelector('.menu');
   var burger = document.querySelector('[data-nav-toggle]');
@@ -269,34 +258,6 @@
   }
 
   /* ------------------------------------------------------------------------
-     Split Text Helper
-     ------------------------------------------------------------------------ */
-  function splitEl(el, text) {
-    if (!el) return;
-    var str = typeof text === 'string' ? text : el.textContent.trim();
-    el.classList.add('split-t');
-    el.innerHTML = '';
-    var idx = 0;
-    for (var i = 0; i < str.length; i++) {
-      var ch = str.charAt(i);
-      if (ch === ' ') {
-        el.appendChild(document.createTextNode(' '));
-      } else {
-        var outer = document.createElement('span');
-        outer.className = 'ch';
-        var inner = document.createElement('span');
-        inner.textContent = ch;
-        inner.style.setProperty('--i', idx++);
-        outer.appendChild(inner);
-        el.appendChild(outer);
-      }
-    }
-  }
-  document.querySelectorAll('[data-split]').forEach(function (el) {
-    splitEl(el);
-  });
-
-  /* ------------------------------------------------------------------------
      Scroll Scrub Words
      ------------------------------------------------------------------------ */
   var scrubEls = [];
@@ -308,7 +269,6 @@
     nodes.forEach(function (node) {
       if (node.nodeType === 3) {
         var txt = node.nodeValue;
-        // Split Chinese per-char / English per-word cleanly
         var tokens = txt.match(/[A-Za-z0-9&®+\-./]+|\s+|[^\sA-Za-z0-9]/g) || [];
         tokens.forEach(function (tok) {
           if (/^\s+$/.test(tok)) {
@@ -333,7 +293,7 @@
   });
 
   /* ------------------------------------------------------------------------
-     Reveal & Count-Up Observer
+     Reveal & Count-Up Observer (Zero Skipped Elements)
      ------------------------------------------------------------------------ */
   var revealTargets = Array.prototype.slice.call(document.querySelectorAll('[data-rv], .sec-rule, .split-t'));
   var countTargets = Array.prototype.slice.call(document.querySelectorAll('[data-count]'));
@@ -347,7 +307,7 @@
       el.innerHTML = target + (suffix ? '<sup>' + suffix + '</sup>' : '');
       return;
     }
-    var dur = 1200;
+    var dur = 1100;
     var t0 = performance.now();
     function step(now) {
       var p = Math.min(1, (now - t0) / dur);
@@ -367,7 +327,8 @@
         continue;
       }
       var r = el.getBoundingClientRect();
-      if (r.top < vh * 1.04 && r.bottom > -40) {
+      // Reveal anything visible OR already passed above the viewport so fast scrolls never orphan cards
+      if (r.top < vh * 1.22) {
         el.classList.add('is-in');
         revealTargets.splice(i, 1);
       }
@@ -375,7 +336,7 @@
     countTargets.forEach(function (el) {
       if (el.dataset.counted) return;
       var r = el.getBoundingClientRect();
-      if (r.top < vh * 1.04) animateCount(el);
+      if (r.top < vh * 1.15) animateCount(el);
     });
   }
 
@@ -388,7 +349,7 @@
           io.unobserve(entry.target);
         }
       });
-    }, { rootMargin: '80px 0px -10px 0px', threshold: 0.01 });
+    }, { rootMargin: '220px 0px -10px 0px', threshold: 0.01 });
 
     revealTargets.forEach(function (el) { io.observe(el); });
     countTargets.forEach(function (el) { io.observe(el); });
@@ -398,14 +359,13 @@
   }
   triggerVisibleReveals();
 
-  // Case study hero slow settle
   var chHero = document.querySelector('.ch-hero');
   if (chHero) {
     requestAnimationFrame(function () { chHero.classList.add('is-in'); });
   }
 
   /* ------------------------------------------------------------------------
-     Custom Spring Cursor & Magnetic Buttons
+     Custom Spring Cursor + Card Magnetic Depth
      ------------------------------------------------------------------------ */
   var cur = document.querySelector('.cur');
   var curLabel = cur ? cur.querySelector('.cur-l') : null;
@@ -420,13 +380,13 @@
     function updateCursorTarget(target) {
       if (!target || window.innerWidth <= 767) return;
       var labelHost = target.closest('[data-cursor]');
-      var onReel = target.closest('.reel') && !target.closest('.reel-title, .reel-actions, .reel-bars, .reel-toggle');
+      var onReel = target.closest('.reel') && !target.closest('.reel-ui');
       var onLink = target.closest('a, button, [role="button"], .row-btn');
 
       cur.classList.remove('is-label', 'is-reel', 'is-link');
       if (labelHost) {
         cur.classList.add('is-label');
-        if (curLabel) curLabel.textContent = labelHost.getAttribute('data-cursor') || 'VIEW ↗';
+        if (curLabel) curLabel.textContent = labelHost.getAttribute('data-cursor') || 'VIEW';
       } else if (onReel) {
         cur.classList.add('is-reel');
       } else if (onLink) {
@@ -456,28 +416,45 @@
     document.addEventListener('mouseenter', function () { cur.style.opacity = '1'; });
 
     (function cursorLoop() {
-      cx += (tx - cx) * 0.2;
-      cy += (ty - cy) * 0.2;
+      cx += (tx - cx) * 0.22;
+      cy += (ty - cy) * 0.22;
       cur.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
       requestAnimationFrame(cursorLoop);
     })();
 
-    // Magnetic elements
+    // Subtle magnetic pull on pills
     document.querySelectorAll('[data-mag]').forEach(function (el) {
       el.addEventListener('pointermove', function (e) {
         var r = el.getBoundingClientRect();
-        var dx = (e.clientX - (r.left + r.width / 2)) * 0.26;
-        var dy = (e.clientY - (r.top + r.height / 2)) * 0.26;
+        var dx = (e.clientX - (r.left + r.width / 2)) * 0.2;
+        var dy = (e.clientY - (r.top + r.height / 2)) * 0.2;
         el.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0)';
       });
       el.addEventListener('pointerleave', function () {
         el.style.transform = '';
       });
     });
+
+    // Subtle tactile inner parallax on project cards
+    document.querySelectorAll('.pc').forEach(function (card) {
+      var img = card.querySelector('.pc-media img');
+      if (!img) return;
+      card.addEventListener('pointermove', function (e) {
+        var r = card.getBoundingClientRect();
+        var nx = ((e.clientX - r.left) / Math.max(r.width, 1) - 0.5) * -10;
+        var ny = ((e.clientY - r.top) / Math.max(r.height, 1) - 0.5) * -10;
+        img.style.setProperty('--mx', nx.toFixed(1) + 'px');
+        img.style.setProperty('--my', ny.toFixed(1) + 'px');
+      }, { passive: true });
+      card.addEventListener('pointerleave', function () {
+        img.style.setProperty('--mx', '0px');
+        img.style.setProperty('--my', '0px');
+      });
+    });
   }
 
   /* ------------------------------------------------------------------------
-     WebGL Hero Shader Showreel (Liquid Chromatic Prism Wipe + Parallax)
+     WebGL Hero Chromatic Prism Reel ([data-reel])
      ------------------------------------------------------------------------ */
   var reel = document.querySelector('[data-reel]');
   if (reel) {
@@ -487,10 +464,7 @@
         src: s.getAttribute('src'),
         title: s.getAttribute('data-title') || '',
         sub: s.getAttribute('data-sub') || '',
-        cat: s.getAttribute('data-cat') || '',
-        year: s.getAttribute('data-year') || '',
         href: s.getAttribute('data-href') || 'works/index.html',
-        deck: s.getAttribute('data-deck') || '',
         num: (idx + 1 < 10 ? '0' : '') + (idx + 1) + ' / 0' + slideEls.length
       };
     });
@@ -499,18 +473,14 @@
     var rTitle = reel.querySelector('[data-reel-title]');
     var rSub = reel.querySelector('[data-reel-sub]');
     var rNum = reel.querySelector('[data-reel-num]');
-    var rCat = reel.querySelector('[data-reel-cat]');
-    var rYear = reel.querySelector('[data-reel-year]');
-    var rDeckBtn = reel.querySelector('[data-reel-deck]');
-    var rCaseBtn = reel.querySelector('[data-reel-case]');
     var rBarsWrap = reel.querySelector('.reel-bars');
     var rToggle = reel.querySelector('[data-reel-toggle]');
 
     var curIdx = 0;
     var nextIdx = 0;
     var isPaused = false;
-    var DURATION = 5600;
-    var TRANS_MS = 1050;
+    var DURATION = 5400;
+    var TRANS_MS = 1000;
     var slideStart = performance.now();
     var transStart = 0;
     var isTransitioning = false;
@@ -521,7 +491,7 @@
       slides.forEach(function (_, i) {
         var b = document.createElement('button');
         b.type = 'button';
-        b.setAttribute('aria-label', '切换到第 ' + (i + 1) + ' 个精选案例');
+        b.setAttribute('aria-label', '切换到第 ' + (i + 1) + ' 个代表案例');
         var fill = document.createElement('i');
         b.appendChild(fill);
         b.addEventListener('click', function (e) {
@@ -535,28 +505,20 @@
 
     function applySlideText(s) {
       if (rNum) rNum.textContent = s.num;
-      if (rCat) rCat.textContent = s.cat;
-      if (rYear) rYear.textContent = s.year;
       if (rSub) rSub.textContent = s.sub;
-      if (rCaseBtn) rCaseBtn.setAttribute('href', s.href);
       if (rTitle) {
-        rTitle.classList.remove('is-in');
+        rTitle.textContent = s.title;
         rTitle.setAttribute('href', s.href);
-        splitEl(rTitle, s.title);
-        void rTitle.offsetWidth;
-        rTitle.classList.add('is-in');
+        rTitle.setAttribute('data-pt', s.title);
       }
-      if (rDeckBtn) rDeckBtn.setAttribute('data-deck', s.deck);
     }
 
-    // Fallback image switcher
     function syncFallback(idx) {
       slideEls.forEach(function (img, i) {
         img.classList.toggle('is-on', i === idx);
       });
     }
 
-    // WebGL setup
     var gl = null, glProg = null, textures = [], imgDims = [], uLoc = {};
     var pointerX = 0.5, pointerY = 0.5, targetPX = 0.5, targetPY = 0.5, pointerVel = 0;
 
@@ -604,23 +566,23 @@
         '  vec2 d = vUv - uMouse;',
         '  float dist = length(vec2(d.x * (uRes.x / max(uRes.y, 1.0)), d.y));',
         '  float ripple = exp(-dist * 4.5) * uVel;',
-        '  vec2 mOff = (uMouse - 0.5) * 0.018;',
-        '  float n = noise(vUv * 5.0 + vec2(uTime * 0.14, -uTime * 0.09));',
+        '  vec2 mOff = (uMouse - 0.5) * 0.015;',
+        '  float n = noise(vUv * 5.0 + vec2(uTime * 0.12, -uTime * 0.08));',
         '  float wipe = smoothstep(0.0, 1.0, uProg);',
         '  float edge = vUv.x * 0.72 + vUv.y * 0.28 + (n - 0.5) * 0.22;',
         '  float sweep = wipe * 1.64 - 0.32;',
         '  float mask = uProg <= 0.001 ? 1.0 : (uProg >= 0.999 ? 0.0 : smoothstep(sweep - 0.14, sweep + 0.14, edge));',
         '  float wave = sin(wipe * 3.14159265);',
-        '  vec2 distort = (d * ripple * 0.16) + vec2((n - 0.5) * 0.055 * wave, (n - 0.5) * 0.025 * wave);',
-        '  float z0 = 1.02 + sin(uTime * 0.18) * 0.02 + wipe * 0.06;',
-        '  float z1 = 1.08 - wipe * 0.05;',
+        '  vec2 distort = (d * ripple * 0.15) + vec2((n - 0.5) * 0.05 * wave, (n - 0.5) * 0.024 * wave);',
+        '  float z0 = 1.015 + sin(uTime * 0.16) * 0.018 + wipe * 0.05;',
+        '  float z1 = 1.065 - wipe * 0.045;',
         '  vec2 uv0 = coverUv(vUv, uRes, uImg0, z0, mOff) + distort;',
         '  vec2 uv1 = coverUv(vUv, uRes, uImg1, z1, mOff) - distort * 0.7;',
-        '  vec2 chroma = vec2(0.011 * wave + ripple * 0.014, 0.004 * wave);',
+        '  vec2 chroma = vec2(0.01 * wave + ripple * 0.012, 0.003 * wave);',
         '  vec3 c0 = sampleChroma(uTex0, uv0, chroma);',
         '  vec3 c1 = sampleChroma(uTex1, uv1, chroma);',
         '  vec3 col = mix(c1, c0, mask);',
-        '  float grain = (hash(vUv * uRes * 0.5 + fract(uTime) * 100.0) - 0.5) * 0.025;',
+        '  float grain = (hash(vUv * uRes * 0.5 + fract(uTime) * 100.0) - 0.5) * 0.02;',
         '  gl_FragColor = vec4(col + grain, 1.0);',
         '}'
       ].join('\n');
@@ -695,12 +657,8 @@
             targetPX = nx;
             targetPY = ny;
           }, { passive: true });
-        } else {
-          gl = null;
-        }
-      } else {
-        gl = null;
-      }
+        } else { gl = null; }
+      } else { gl = null; }
     }
 
     function goSlide(target) {
@@ -718,6 +676,7 @@
       }
     }
 
+    var savedProgress = 0;
     function togglePause() {
       isPaused = !isPaused;
       reel.classList.toggle('is-paused', isPaused);
@@ -725,7 +684,6 @@
       if (!isPaused) slideStart = performance.now() - (savedProgress * DURATION);
     }
 
-    var savedProgress = 0;
     if (rToggle) {
       rToggle.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -799,7 +757,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Horizontal Scroll-Pinned Lettering Gallery (.hs)
+     Horizontal Scroll-Pinned Lettering Gallery (.hs on /works)
      ------------------------------------------------------------------------ */
   var hs = document.querySelector('[data-hs]');
   var hsTrack = hs ? hs.querySelector('.hs-track') : null;
@@ -822,40 +780,39 @@
   if (hs && hsTrack) {
     window.addEventListener('resize', sizeHS);
     window.addEventListener('load', sizeHS);
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(sizeHS).observe(hsTrack);
+    }
     sizeHS();
   }
 
   /* ------------------------------------------------------------------------
-     Unified Scroll Physics Loop (Parallax, Scrub, Horizontal, Band, Footer Mark)
+     Unified Scroll Physics Loop
      ------------------------------------------------------------------------ */
   var pcMediaImgs = Array.prototype.slice.call(document.querySelectorAll('.pc-media img'));
-  var bandTrack = document.querySelector('.band-track');
-  var bandDrift = 0;
-  var ftMark = document.querySelector('.ft-mark');
-  var ftLetters = ftMark ? Array.prototype.slice.call(ftMark.querySelectorAll('span')) : [];
 
   function scrollLoop() {
     var vh = window.innerHeight || 800;
     if (revealTargets.length) triggerVisibleReveals();
 
-    // 1. Word scrub lighting
+    // 1. Word scrub luminosity
     for (var s = 0; s < scrubEls.length; s++) {
       var item = scrubEls[s];
       var rect = item.el.getBoundingClientRect();
-      var prog = Math.min(1, Math.max(0, (vh * 0.85 - rect.top) / Math.max(rect.height + vh * 0.25, 1)));
+      var prog = Math.min(1, Math.max(0, (vh * 0.88 - rect.top) / Math.max(rect.height + vh * 0.2, 1)));
       var lit = Math.floor(prog * item.words.length);
       for (var w = 0; w < item.words.length; w++) {
         item.words[w].classList.toggle('on', w <= lit);
       }
     }
 
-    // 2. Subtle card media parallax (desktop)
+    // 2. Subtle card depth parallax (gentle +-6px so artwork never clips)
     if (!reduced && window.innerWidth > 767) {
       for (var i = 0; i < pcMediaImgs.length; i++) {
         var img = pcMediaImgs[i];
         var box = img.parentElement.getBoundingClientRect();
-        if (box.bottom < -100 || box.top > vh + 100) continue;
-        var norm = ((box.top + box.height * 0.5) / vh - 0.5) * -28;
+        if (box.bottom < -80 || box.top > vh + 80) continue;
+        var norm = ((box.top + box.height * 0.5) / vh - 0.5) * -10;
         img.style.setProperty('--py', norm.toFixed(1) + 'px');
       }
     }
@@ -875,32 +832,12 @@
       }
     }
 
-    // 4. Kinetic band marquee
-    if (bandTrack && !reduced) {
-      bandDrift = (bandDrift + 0.55) % (bandTrack.scrollWidth * 0.5 || 1000);
-      var sy = (window.scrollY || 0) * 0.18;
-      var half = bandTrack.scrollWidth * 0.5 || 1;
-      var tx = -((bandDrift + sy) % half);
-      bandTrack.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,0,0)';
-    }
-
-    // 5. Footer giant wordmark rise
-    if (ftMark && ftLetters.length) {
-      var fr = ftMark.getBoundingClientRect();
-      var fp = Math.min(1, Math.max(0, (vh - fr.top) / Math.max(fr.height * 0.85, 1)));
-      for (var k = 0; k < ftLetters.length; k++) {
-        var delay = k * 0.08;
-        var lp = Math.min(1, Math.max(0, (fp - delay) / Math.max(1 - delay, 0.2)));
-        ftLetters[k].style.setProperty('--p', lp.toFixed(3));
-      }
-    }
-
     requestAnimationFrame(scrollLoop);
   }
   requestAnimationFrame(scrollLoop);
 
   /* ------------------------------------------------------------------------
-     Sticky-Frame Swap Lists (Capabilities, Archive Index, Team, Awards)
+     Sticky-Frame Swap Lists (/about, /services, /faq)
      ------------------------------------------------------------------------ */
   document.querySelectorAll('[data-split-list]').forEach(function (group) {
     var rows = Array.prototype.slice.call(group.querySelectorAll('.row'));
@@ -947,15 +884,15 @@
   });
 
   /* ------------------------------------------------------------------------
-     Case Study "View More" Expandable Copy
+     Case Study "View More" Masked Summary Toggle
      ------------------------------------------------------------------------ */
   document.querySelectorAll('[data-more-btn]').forEach(function (btn) {
-    var extra = btn.parentElement.querySelector('.cs-extra');
-    if (!extra) return;
+    var summary = btn.parentElement.querySelector('.cs-summary');
+    if (!summary) return;
     btn.addEventListener('click', function () {
-      var open = extra.classList.toggle('is-open');
+      var open = summary.classList.toggle('is-open');
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      btn.textContent = open ? '收起策略详述 —' : '展开完整策略详述 +';
+      btn.textContent = open ? 'Close' : 'View More';
     });
   });
 
@@ -978,6 +915,7 @@
           c.hidden = !show;
           if (show) c.classList.add('is-in');
         });
+        sizeHS();
       });
     });
   }
@@ -1053,7 +991,7 @@
       if (slide.caption && lbMeta) lbMeta.textContent = slide.caption;
       lbImg.onload = function () { lbImg.classList.remove('is-swap'); };
       setTimeout(function () { lbImg.classList.remove('is-swap'); }, 80);
-    }, 120);
+    }, 100);
 
     lbCur.textContent = pad2(lbIdx + 1);
     Array.prototype.forEach.call(lbThumbs.children, function (btn, idx) {
@@ -1063,7 +1001,6 @@
       }
     });
 
-    // Preload neighbours
     [-1, 1].forEach(function (offset) {
       var nIdx = (lbIdx + offset + lbSlides.length) % lbSlides.length;
       var pre = new Image();
@@ -1099,7 +1036,6 @@
     lbCur.textContent = pad2(lbIdx + 1);
     if (lbThumbs.children[lbIdx]) lbThumbs.children[lbIdx].classList.add('is-on');
 
-    // FLIP fly effect from clicked thumbnail
     if (originImg && !reduced) {
       var r = originImg.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) {
@@ -1119,17 +1055,19 @@
         fly.style.width = tw + 'px';
         fly.style.height = th + 'px';
         fly.style.opacity = '0';
-        setTimeout(function () { if (fly.parentNode) fly.parentNode.removeChild(fly); }, 780);
+        setTimeout(function () { if (fly.parentNode) fly.parentNode.removeChild(fly); }, 720);
       }
     }
 
     lb.classList.add('is-open');
+    docEl.classList.add('lb-open');
     lb.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
   }
 
   function closeLightbox() {
     lb.classList.remove('is-open');
+    docEl.classList.remove('lb-open');
     lb.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
   }
@@ -1141,7 +1079,6 @@
     if (e.target === e.currentTarget) closeLightbox();
   });
 
-  // Swipe inside lightbox
   var sx = 0;
   lb.querySelector('.lb-stage').addEventListener('touchstart', function (e) {
     if (e.touches[0]) sx = e.touches[0].clientX;
@@ -1162,7 +1099,6 @@
     }
   });
 
-  // Bind [data-deck] triggers
   document.addEventListener('click', function (e) {
     var trig = e.target.closest('[data-deck]');
     if (!trig) return;
@@ -1178,7 +1114,6 @@
     openLightbox(deck.title, deck.meta, slides, start, origin);
   });
 
-  // Bind [data-zoom] triggers (Case Study figures)
   document.addEventListener('click', function (e) {
     var trig = e.target.closest('[data-zoom]');
     if (!trig) return;
