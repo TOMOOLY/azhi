@@ -1,7 +1,8 @@
 /* ==========================================================================
    造物设® ZAOWU DESIGN — Interactive Studio Engine
-   WebGL chromatic prism showreel, spring cursor, card micro-parallax,
-   scroll luminosity, horizontal lettering gallery, sticky lists & lightbox.
+   Dynamic studio.json + ?draft=1 hydration, WebGL chromatic prism showreel,
+   spring cursor, card micro-parallax, scroll luminosity, horizontal gallery,
+   sticky lists & multi-slide lightbox.
    ========================================================================== */
 (function () {
   'use strict';
@@ -11,126 +12,116 @@
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  function seq(prefix, count, ext) {
-    var out = [];
-    for (var i = 1; i <= count; i++) {
-      out.push(ROOT + prefix + (i < 10 ? '0' + i : String(i)) + '.' + (ext || 'jpg'));
-    }
-    return out;
+  /* ------------------------------------------------------------------------
+     Optional Live Draft Hydration (?draft=1 reads localStorage zw_admin_draft)
+     ------------------------------------------------------------------------ */
+  var DECKS = null;
+  var params = null;
+  try { params = new URLSearchParams(window.location.search); } catch (e) {}
+  var isDraftMode = !!(params && params.get('draft') === '1');
+
+  function detectPageType() {
+    var p = window.location.pathname.replace(/\/+$/, '');
+    if (/\/works\/view(\/index\.html)?$/i.test(p)) return { type: 'case', slug: params && params.get('slug') };
+    var m = p.match(/\/works\/([^/]+)(\/index\.html)?$/i);
+    if (m && m[1] !== 'index.html') return { type: 'case', slug: m[1] };
+    if (/\/works(\/index\.html)?$/i.test(p)) return { type: 'works' };
+    if (/\/about(\/index\.html)?$/i.test(p)) return { type: 'about' };
+    if (/\/services(\/index\.html)?$/i.test(p)) return { type: 'services' };
+    if (/\/faq(\/index\.html)?$/i.test(p)) return { type: 'faq' };
+    return { type: 'home' };
   }
-  function plainSeq(prefix, count, ext) {
-    var out = [];
-    for (var i = 1; i <= count; i++) {
-      out.push(ROOT + prefix + i + '.' + (ext || 'png'));
+
+  if (isDraftMode && window.ZWBuilder) {
+    try {
+      var rawDraft = localStorage.getItem('zw_admin_draft');
+      if (rawDraft) {
+        var parsed = JSON.parse(rawDraft);
+        var data = parsed && parsed.data ? parsed.data : parsed;
+        var blobs = (parsed && parsed.blobs) || {};
+        if (data && data.works) {
+          var page = detectPageType();
+          var mainEl = document.getElementById('main');
+          var ftEl = document.querySelector('footer.ft');
+
+          if (mainEl) {
+            if (page.type === 'home') {
+              mainEl.innerHTML = window.ZWBuilder.renderHomeMain(data, blobs, true);
+              document.title = '[草稿预览] ' + data.home.title;
+            } else if (page.type === 'works') {
+              mainEl.innerHTML = window.ZWBuilder.renderWorksMain(data, blobs, true);
+              document.title = '[草稿预览] ' + data.worksPage.title;
+            } else if (page.type === 'about') {
+              mainEl.innerHTML = window.ZWBuilder.renderAboutMain(data, blobs, true);
+              document.title = '[草稿预览] About · ' + data.studio.siteTitleSuffix;
+            } else if (page.type === 'services') {
+              mainEl.innerHTML = window.ZWBuilder.renderServicesMain(data, blobs, true);
+              document.title = '[草稿预览] Services · ' + data.studio.siteTitleSuffix;
+            } else if (page.type === 'faq') {
+              mainEl.innerHTML = window.ZWBuilder.renderFaqMain(data, true);
+              document.title = '[草稿预览] FAQ · ' + data.studio.siteTitleSuffix;
+            } else if (page.type === 'case') {
+              var idx = -1;
+              for (var wi = 0; wi < data.works.length; wi++) {
+                if (data.works[wi].slug === page.slug) { idx = wi; break; }
+              }
+              if (idx === -1) idx = 0;
+              var w = data.works[idx];
+              var prevW = data.works[(idx - 1 + data.works.length) % data.works.length];
+              var nextW = data.works[(idx + 1) % data.works.length];
+              var moreList = [
+                data.works[(idx + 1) % data.works.length],
+                data.works[(idx + 2) % data.works.length],
+                data.works[(idx + 3) % data.works.length]
+              ];
+              mainEl.innerHTML = window.ZWBuilder.renderCaseMain(data, w, prevW, nextW, moreList, blobs, true);
+              document.title = '[草稿预览] ' + w.name + ' · ' + data.studio.siteTitleSuffix;
+            }
+          }
+          if (ftEl) {
+            ftEl.innerHTML = window.ZWBuilder.footerInnerHtml(data, ROOT, true);
+          }
+          document.querySelectorAll('.hd a[href], .menu a[href]').forEach(function (a) {
+            var h = a.getAttribute('href');
+            if (h && h.indexOf('../job.html') === -1 && h.indexOf('?draft=1') === -1 && /\.html($|#)/i.test(h)) {
+              a.setAttribute('href', h.replace(/\.html(#|$)/, '.html?draft=1$1'));
+            }
+          });
+          DECKS = window.ZWBuilder.buildDecks(data, ROOT, blobs);
+          docEl.classList.remove('first', 'pt-in', 'pt-out');
+
+          var draftBanner = document.createElement('div');
+          draftBanner.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:450;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:#ff4200;color:#fff;font-size:12px;font-weight:600;letter-spacing:.03em;box-shadow:0 8px 24px rgba(0,0,0,.45);';
+          draftBanner.innerHTML = '<span>本地草稿预览 · 未发布上线</span><a href="' + ROOT + 'admin/index.html" style="padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.35);color:#fff;">返回后台</a>';
+          document.body.appendChild(draftBanner);
+        }
+      }
+    } catch (err) {
+      if (window.console) console.warn('Draft hydration skipped:', err);
     }
-    return out;
   }
 
   /* ------------------------------------------------------------------------
-     Complete Slide Deck Registry (15 Brand Works + 18 Lettering + 16 Marks)
+     Async DECKS Loader from studio.json (single source of truth)
      ------------------------------------------------------------------------ */
-  var DECKS = {
-    'dao-cheng': {
-      title: '稻成酸菜鱼 · dab-pa 品牌重塑全案',
-      meta: '餐饮连锁 · 字标 / IP 小白 / 色彩 / VI 与门店空间 · 13P',
-      slides: seq('assets/img/case/dao-cheng/', 13)
-    },
-    'kong-bei-ji-hua': {
-      title: '空杯计划 · 校园快咖啡品牌视觉',
-      meta: '茶饮咖啡 · 空杯负空间符号 / 包材 / 门店导视 · 13P',
-      slides: seq('assets/img/case/kong-bei-ji-hua/', 13)
-    },
-    'broadway-town': {
-      title: '百老汇小镇 · 城市艺术型生活区提案',
-      meta: '商业空间 · 三套视觉方向 / 城堡与B标 / 户外导视 · 15P',
-      slides: seq('assets/img/case/broadway-town/', 15)
-    },
-    'lan-xiang-ji': {
-      title: '兰香记 · 新式面馆双稿品牌全案',
-      meta: '正餐面馆 · 书法字标 / 人物与山水插画 / 物料 · 15P',
-      slides: seq('assets/img/case/lan-xiang-ji/', 15)
-    },
-    'muse-cup': {
-      title: '灵感杯子 Muse Cup · 潮艺咖啡视觉',
-      meta: '咖啡店 · 调色盘杯子 IP / 字体 / 包装与周边 · 16P',
-      slides: seq('assets/img/case/muse-cup/', 16)
-    },
-    'niu-xiao-ya': {
-      title: '牛小丫 · 潮汕鲜牛肉火锅全案',
-      meta: '火锅连锁 · 网格牛头图腾 / 门头与包装系统 · 16P',
-      slides: seq('assets/img/case/niu-xiao-ya/', 16)
-    },
-    'long-zun-xuan': {
-      title: '龙尊轩 · 宋式极简 × 粤派精奢食礼',
-      meta: '高端粤菜 · 品牌识别 / 窗棂纹样 / 瓷器海报 · 6P',
-      slides: seq('../assets/works/long-zun-xuan/', 6)
-    },
-    'long-mian-guan': {
-      title: '龙面馆 · 香港鲜熬私房面全案',
-      meta: '面食连锁 · 定制篆意字标 / 菜单与碗碟 · 6P',
-      slides: seq('../assets/works/long-mian-guan/', 5).concat([ROOT + 'assets/img/brands/long-mian-guan-type.jpg'])
-    },
-    'liu-fang-cha-she': {
-      title: '留芳茶社 · 泰州早茶文化茶叙空间',
-      meta: '新中式茶社 · 茶礼盒 / 印章识别系统 · 6P',
-      slides: seq('../assets/works/liu-fang-cha-she/', 5).concat([ROOT + 'assets/img/brands/liu-fang.jpg'])
-    },
-    'gala': {
-      title: 'Gála Yogurt · 面向 Z 世代的希腊酸奶',
-      meta: '新式茶饮 · 莫兰迪与荧光撞色 / 杯体全案 · 32P',
-      slides: [ROOT + 'assets/img/brands/gala.jpg'].concat(seq('../job/g/gala/', 31))
-    },
-    'hera': {
-      title: 'HERA 赫她 · 「水核力场」科技美肤中心',
-      meta: '美业护肤 · 品牌视觉识别 / 空间导视与手册 · 41P',
-      slides: [ROOT + 'assets/img/brands/hera.jpg'].concat(seq('../job/g/hera/', 40))
-    },
-    'muman': {
-      title: 'Muman Moment · 慕漫咖啡烘焙生活方式',
-      meta: '咖啡烘焙 · 蜗牛可颂与街头门头 / 延展全案 · 20P',
-      slides: [ROOT + '../job/w-muman-moment-1.jpg'].concat(seq('../job/g/muman/', 19))
-    },
-    'ben-xiao-liu': {
-      title: '笨小六 · 下饭湘菜国风 IP 与 3D 门头',
-      meta: '餐饮连锁 · 原创 IP 建模 / 门头与堂食空间 · 4P',
-      slides: [
-        ROOT + '../job/w-ben-xiao-liu-1.jpg',
-        ROOT + 'assets/img/brands/ben-xiao-liu-3d.jpg',
-        ROOT + '../job/w-ben-xiao-liu-2.jpg',
-        ROOT + 'assets/img/brands/ben-xiao-liu.jpg'
-      ]
-    },
-    'mei-wei': {
-      title: '美味美锅 · 川香锅图腾与熊猫 IP 包装',
-      meta: '餐饮 / 零食 · 山水图腾 / 熊猫 IP / 印章 · 2P',
-      slides: [ROOT + 'assets/img/brands/mei-wei-mei-guo.jpg', ROOT + 'assets/img/covers/l-mei-wei.jpg']
-    },
-    'ye-zhi-qing': {
-      title: '椰知卿 & 原创商业绘本 · 自然美学食研所',
-      meta: '茶饮礼盒 & 原创商业绘本插画 · 4P',
-      slides: [
-        ROOT + '../job/p7.jpg',
-        ROOT + '../job/p8.jpg',
-        ROOT + '../job/p6.jpg',
-        ROOT + 'assets/img/brands/ye-zhi-qing.jpg'
-      ]
-    },
-    'fonts': {
-      title: '商业原创字形标本库 · CUSTOM LETTERING',
-      meta: '原创商业标准字与标题字形设计 · 18P',
-      slides: plainSeq('assets/fonts-work/', 18, 'png')
-    },
-    'marks': {
-      title: '品牌标志印记集 · SELECTED MARKS',
-      meta: '造物设历年主导商业品牌核心标志 · 16P',
-      slides: [
-        'daocheng', 'kongbei', 'broadway-town', 'broadway-castle',
-        'broadway-b', 'lanxiangji-a', 'lanxiangji-b', 'musecup',
-        'niuxiaoya', 'niuxiaoya-bull', 'longzunxuan', 'longmianguan',
-        'liufang', 'meiwei-mountain', 'meiwei-panda', 'meiwei-seal'
-      ].map(function (n) { return ROOT + 'assets/logos/' + n + '.png'; })
-    }
-  };
+  var decksPromise = null;
+  function loadDecks() {
+    if (DECKS) return Promise.resolve(DECKS);
+    if (decksPromise) return decksPromise;
+    decksPromise = fetch(ROOT + 'data/studio.json?v=' + Date.now().toString().slice(0, -4))
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (window.ZWBuilder) {
+          DECKS = window.ZWBuilder.buildDecks(data, ROOT, null);
+        }
+        return DECKS || {};
+      })
+      .catch(function () { return DECKS || {}; });
+    return decksPromise;
+  }
+  if (!DECKS && window.fetch) {
+    loadDecks();
+  }
 
   /* ------------------------------------------------------------------------
      Preloader & Page Curtain
@@ -293,7 +284,7 @@
   });
 
   /* ------------------------------------------------------------------------
-     Reveal & Count-Up Observer (Zero Skipped Elements)
+     Reveal & Count-Up Observer
      ------------------------------------------------------------------------ */
   var revealTargets = Array.prototype.slice.call(document.querySelectorAll('[data-rv], .sec-rule, .split-t'));
   var countTargets = Array.prototype.slice.call(document.querySelectorAll('[data-count]'));
@@ -327,7 +318,6 @@
         continue;
       }
       var r = el.getBoundingClientRect();
-      // Reveal anything visible OR already passed above the viewport so fast scrolls never orphan cards
       if (r.top < vh * 1.22) {
         el.classList.add('is-in');
         revealTargets.splice(i, 1);
@@ -422,7 +412,6 @@
       requestAnimationFrame(cursorLoop);
     })();
 
-    // Subtle magnetic pull on pills
     document.querySelectorAll('[data-mag]').forEach(function (el) {
       el.addEventListener('pointermove', function (e) {
         var r = el.getBoundingClientRect();
@@ -435,7 +424,6 @@
       });
     });
 
-    // Subtle tactile inner parallax on project cards
     document.querySelectorAll('.pc').forEach(function (card) {
       var img = card.querySelector('.pc-media img');
       if (!img) return;
@@ -465,7 +453,7 @@
         title: s.getAttribute('data-title') || '',
         sub: s.getAttribute('data-sub') || '',
         href: s.getAttribute('data-href') || 'works/index.html',
-        num: (idx + 1 < 10 ? '0' : '') + (idx + 1) + ' / 0' + slideEls.length
+        num: (idx + 1 < 10 ? '0' : '') + (idx + 1) + ' / ' + (slideEls.length < 10 ? '0' : '') + slideEls.length
       };
     });
 
@@ -504,6 +492,7 @@
     }
 
     function applySlideText(s) {
+      if (!s) return;
       if (rNum) rNum.textContent = s.num;
       if (rSub) rSub.textContent = s.sub;
       if (rTitle) {
@@ -522,7 +511,7 @@
     var gl = null, glProg = null, textures = [], imgDims = [], uLoc = {};
     var pointerX = 0.5, pointerY = 0.5, targetPX = 0.5, targetPY = 0.5, pointerVel = 0;
 
-    if (rCanvas && !reduced) {
+    if (rCanvas && !reduced && slides.length) {
       try {
         gl = rCanvas.getContext('webgl', { alpha: false, antialias: true, powerPreference: 'high-performance' })
           || rCanvas.getContext('experimental-webgl', { alpha: false });
@@ -662,6 +651,7 @@
     }
 
     function goSlide(target) {
+      if (!slides.length) return;
       var idx = (target + slides.length) % slides.length;
       if (idx === curIdx && !isTransitioning) return;
       nextIdx = idx;
@@ -706,7 +696,7 @@
 
     (function reelLoop(now) {
       requestAnimationFrame(reelLoop);
-      if (document.hidden || !inView) return;
+      if (document.hidden || !inView || !slides.length) return;
 
       var activeIdx = isTransitioning ? nextIdx : curIdx;
       var elapsed = isPaused ? savedProgress * DURATION : (now - slideStart);
@@ -718,7 +708,7 @@
         b.fill.style.transform = i === activeIdx ? 'scaleX(' + p.toFixed(4) + ')' : (i < activeIdx ? 'scaleX(1)' : 'scaleX(0)');
       });
 
-      if (!isPaused && !isTransitioning && p >= 1) {
+      if (!isPaused && !isTransitioning && p >= 1 && slides.length > 1) {
         goSlide(curIdx + 1);
       }
 
@@ -795,7 +785,6 @@
     var vh = window.innerHeight || 800;
     if (revealTargets.length) triggerVisibleReveals();
 
-    // 1. Word scrub luminosity
     for (var s = 0; s < scrubEls.length; s++) {
       var item = scrubEls[s];
       var rect = item.el.getBoundingClientRect();
@@ -806,7 +795,6 @@
       }
     }
 
-    // 2. Subtle card depth parallax (gentle +-6px so artwork never clips)
     if (!reduced && window.innerWidth > 767) {
       for (var i = 0; i < pcMediaImgs.length; i++) {
         var img = pcMediaImgs[i];
@@ -817,7 +805,6 @@
       }
     }
 
-    // 3. Horizontal lettering gallery
     if (hs && hsTrack && window.innerWidth > 767 && hsDist > 0) {
       var hr = hs.getBoundingClientRect();
       var maxScroll = hs.offsetHeight - vh;
@@ -1103,15 +1090,17 @@
     var trig = e.target.closest('[data-deck]');
     if (!trig) return;
     var key = trig.getAttribute('data-deck');
-    var deck = DECKS[key];
-    if (!deck) return;
     e.preventDefault();
     var start = parseInt(trig.getAttribute('data-start') || '0', 10) || 0;
     var origin = trig.querySelector('img');
-    var slides = deck.slides.map(function (s, i) {
-      return { src: s, alt: deck.title + ' · 第 ' + (i + 1) + ' 帧' };
+    loadDecks().then(function (decksMap) {
+      var deck = decksMap && decksMap[key];
+      if (!deck) return;
+      var slides = deck.slides.map(function (s, i) {
+        return { src: s, alt: deck.title + ' · 第 ' + (i + 1) + ' 帧' };
+      });
+      openLightbox(deck.title, deck.meta, slides, start, origin);
     });
-    openLightbox(deck.title, deck.meta, slides, start, origin);
   });
 
   document.addEventListener('click', function (e) {

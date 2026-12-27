@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>ZAOWU STUDIO CMS · 造物设作品集后台管理</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Roboto+Serif:opsz,wght@8..144,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css?v=20261226-cms1" />
+</head>
+<body>
+  <header class="adm-top">
+    <div class="adm-brand">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M6.5 8h11l-11 8h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <strong>ZAOWU · 作品集后台</strong>
+        <span>纯静态零成本直推 GitHub Pages</span>
+      </div>
+      <div class="adm-status" id="draftStatus"><i></i><span>加载中...</span></div>
+    </div>
+
+    <div class="adm-actions">
+      <a class="btn btn--sm" href="../index.html" target="_blank" rel="noopener">查看线上站 ↗</a>
+      <button type="button" class="btn" id="btnPreviewDraft">实时预览草稿 ↗</button>
+      <button type="button" class="btn" id="btnExportJson">导出 JSON</button>
+      <label class="btn" style="margin:0;cursor:pointer;">导入 JSON<input type="file" id="inpImportJson" accept=".json,application/json" hidden /></label>
+      <button type="button" class="btn" id="btnResetDraft">还原线上版</button>
+      <button type="button" class="btn" id="btnOpenSettings">GitHub 设置</button>
+      <button type="button" class="btn btn--primary" id="btnPublishModal">保存并发布上线</button>
+    </div>
+  </header>
+
+  <div class="adm-shell">
+    <nav class="adm-nav" aria-label="后台板块切换">
+      <div class="adm-nav-k">Content</div>
+      <button type="button" class="adm-tab is-on" data-tab="home"><span>首页配置</span><small>Hero &amp; 8精选</small></button>
+      <button type="button" class="adm-tab" data-tab="works"><span>作品与案例</span><small id="cntWorks">15</small></button>
+      <button type="button" class="adm-tab" data-tab="specs"><span>字形 &amp; 标志库</span><small id="cntSpecs">18+16</small></button>
+      <div class="adm-nav-k">Studio</div>
+      <button type="button" class="adm-tab" data-tab="pages"><span>关于 / 服务 / FAQ</span><small>与联系方式</small></button>
+      <button type="button" class="adm-tab" data-tab="publish"><span>GitHub 直推说明</span><small id="ghConnTag">未配置</small></button>
+    </nav>
+
+    <main class="adm-main">
+      <!-- TAB 1: HOME -->
+      <section class="adm-pane is-on" id="pane-home"></section>
+
+      <!-- TAB 2: WORKS & CASE STUDIES -->
+      <section class="adm-pane" id="pane-works"></section>
+
+      <!-- TAB 3: LETTERING & MARKS -->
+      <section class="adm-pane" id="pane-specs"></section>
+
+      <!-- TAB 4: ABOUT / SERVICES / FAQ / CONTACT -->
+      <section class="adm-pane" id="pane-pages"></section>
+
+      <!-- TAB 5: PUBLISH GUIDE -->
+      <section class="adm-pane" id="pane-publish"></section>
+    </main>
+  </div>
+
+  <!-- Settings / Publish Modal -->
+  <div class="modal-bg" id="modalBg" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" id="modalBox"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="../assets/builder.js?v=20261226-v7" defer></script>
+  <script src="admin.js?v=20261226-cms1" defer></script>
+</body>
+</html>

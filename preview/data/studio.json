@@ -1,0 +1,2248 @@
+{
+  "version": "20261226-v8",
+  "studio": {
+    "en": "ZAOWU",
+    "cn": "造物设",
+    "fullName": "造物设® ZAOWU DESIGN",
+    "siteTitleSuffix": "造物设 ZAOWU DESIGN",
+    "ogImage": "assets/img/covers/l-dao-cheng.jpg",
+    "footerCopyright": "© 2015–2026 ZAOWU DESIGN",
+    "footerLocation": "石强强 · 造物设 · 上海"
+  },
+  "heroSlides": [
+    {
+      "slug": "dao-cheng",
+      "src": "assets/img/covers/l-dao-cheng.jpg",
+      "title": "稻成酸菜鱼",
+      "sub": "用黑猫小白与鱼骨宋体，重塑酸菜鱼连锁年轻辨识度。"
+    },
+    {
+      "slug": "muse-cup",
+      "src": "assets/img/covers/l-muse-cup.jpg",
+      "title": "灵感杯子 · Muse Cup",
+      "sub": "调色盘与咖啡杯交叠成戴贝雷帽的小杯子，点亮红白空间。"
+    },
+    {
+      "slug": "kong-bei-ji-hua",
+      "src": "assets/img/covers/l-kong-bei.jpg",
+      "title": "空杯计划",
+      "sub": "开在校园食堂的日常快咖啡：用四种杯量刻度讲完一个故事。"
+    },
+    {
+      "slug": "broadway-town",
+      "src": "assets/img/covers/l-broadway-hero.jpg",
+      "title": "百老汇小镇",
+      "sub": "三套差异化城市艺术生活区提案，直抵大型裸眼 3D 屏与街区导视。"
+    },
+    {
+      "slug": "niu-xiao-ya",
+      "src": "assets/img/covers/l-niu-xiao-ya.jpg",
+      "title": "牛小丫",
+      "sub": "潮汕鲜牛肉火锅双版网格推演：黑金图腾与红黑态度延展。"
+    },
+    {
+      "slug": "hera",
+      "src": "assets/img/covers/l-hera.jpg",
+      "title": "HERA 赫她",
+      "sub": "「水核力场」科技美肤中心 41 页全案包装与弧形曲线空间。"
+    }
+  ],
+  "home": {
+    "title": "造物设® ZAOWU DESIGN — 品牌视觉架构与全案工作室 · 石强强",
+    "desc": "造物设由石强强创立于上海，专注餐饮与新消费品牌全案设计、定制标准字形、IP 角色插画、包装结构与门店空间导视（2015—2026）。",
+    "introStatement": "造物设是一家聚焦品牌视觉架构的独立设计工作室，由石强强创立于上海。我们融合策略洞察、原创汉字造字、IP 角色与门店空间导视，为餐饮与新消费品牌重铸辨识度。",
+    "selectedSlugs": [
+      "dao-cheng",
+      "muse-cup",
+      "kong-bei-ji-hua",
+      "broadway-town",
+      "hera",
+      "gala",
+      "niu-xiao-ya",
+      "muman"
+    ],
+    "clientsTitle": "Clients",
+    "clientsCopy": "我们与不同成长阶段的餐饮及新消费品牌深度同行，从初创品牌破局到成熟连锁重塑。我们共同相信定制字形与视觉秩序的力量，并致力于为实体商业创造长效识别与改变。"
+  },
+  "worksPage": {
+    "title": "Work · 全部作品档案 · 造物设 ZAOWU DESIGN",
+    "introStatement": "从连锁餐饮、校园快咖啡到高端美肤与生活美学礼盒，我们以极具洞察力的策略构建与造字功底，确保每一套品牌视觉在真实街头与货架一眼立足。",
+    "letteringTitle": "Original Lettering",
+    "letteringCopy": "拒绝版权字库同质化拼贴。每一组商业品牌主字标均从汉字间架结构、书法笔意或几何网格手绘推演，确保从吸管封贴到 12 米户外发光门头的锐利辨识。",
+    "marksTitle": "Brand Marks",
+    "marksCopy": "精选历年主导的商业品牌徽记、动物 IP 轮廓与篆刻图腾，以反白纯净轮廓验证多尺度印刷稳定性。"
+  },
+  "works": [
+    {
+      "slug": "dao-cheng",
+      "name": "稻成酸菜鱼",
+      "en": "dab-pa · Brand Rebrand",
+      "headline": "以黑猫小白与鱼骨宋体，重塑餐饮连锁街区辨识度",
+      "year": "2024",
+      "cats": [
+        "catering",
+        "identity",
+        "ip"
+      ],
+      "catLabel": "餐饮连锁 · 品牌重塑",
+      "scope": [
+        "Brand Strategy",
+        "Custom Type & Logo",
+        "Mascot IP (小白)",
+        "VI Manual & Spatial Signage"
+      ],
+      "pages": 13,
+      "desc": "以黑猫小白与鱼骨宋体取代旧方块字标，重建年轻街区辨识度。",
+      "leadSummary": "一家酸菜鱼店的品牌重塑：一只叫小白的黑猫，取代了原来的方块字标。",
+      "extraStory": "从门头 30 米外的一眼辨识度出发，取消复杂装饰，提取黑猫小白圆规几何剪影与明黄墙面色板，使品牌标准字、餐盒封贴、工作服与店面外立面形成统一记忆锚点。",
+      "hero": "assets/img/covers/l-dao-cheng.jpg",
+      "cover": "assets/img/covers/l-dao-cheng.jpg",
+      "portraitCover": "assets/img/covers/p-dao-cheng.jpg",
+      "chapters": [
+        {
+          "label": "挑战",
+          "heading": "换掉一块认不出的字标",
+          "body": "改造前，稻成用的是一块深绿方块里的字标。这次要给它换一张一眼能认出的脸。",
+          "figs": [
+            {
+              "src": "assets/img/case/dao-cheng/01.jpg",
+              "caption": "改造前后：深绿方块字标，换成黑猫小白",
+              "full": true
+            }
+          ]
+        },
+        {
+          "label": "思路",
+          "heading": "先讲一个故事，再找符号",
+          "body": "手册从一个故事讲起：阿成厌倦了城市，去稻城亚丁旅行，在路上爱上酸菜鱼，回来开了店，还在店门口收养了一只黑色的流浪猫，取名小白。小白就成了品牌的超级符号。",
+          "figs": [
+            {
+              "src": "assets/img/case/dao-cheng/02.jpg",
+              "caption": "手绘品牌故事：阿成与稻城亚丁",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/dao-cheng/03.jpg",
+              "caption": "黑猫加一条鱼，用圆规几何定型",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "系统",
+          "heading": "宋体变体、明黄，和一只有脾气的猫",
+          "body": "字型以宋体为底做变体，曲线更多，融入鱼骨头和鱼尾巴，结构更轻、更有趣味。主色是明黄、灰和黑，门店色板直接取自一面黄墙。小白有自己的档案：体重 8kg，日常是吃酸菜鱼、睡觉、放空、跑酷、钻袋子，还配了一组口头禅，比如「努力变圆，不能被看扁」。",
+          "figs": [
+            {
+              "src": "assets/img/case/dao-cheng/04.jpg",
+              "caption": "字型：宋体变体，带鱼骨与鱼尾",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/dao-cheng/05.jpg",
+              "caption": "品牌色：明黄、灰、黑",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/dao-cheng/06.jpg",
+              "caption": "门店色板，取自一面黄墙",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/dao-cheng/07.jpg",
+              "caption": "小白档案与「喵生哲学」",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/dao-cheng/08.jpg",
+              "caption": "小白的一组动作",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "落地",
+          "heading": "从筷子套到门店",
+          "body": "手册把系统落到每一件店里用得到的东西上：纸袋、塑料袋、筷子与湿巾包装、号码牌、集章卡、会员卡、打包盒、异形菜单和台卡；工作服有 T 恤、卫衣、围裙、工作帽和牛仔背带款；周边有帆布袋、手机壳、猫头包、餐盘器皿和 IP 模型；最后是门店的室内外效果图。",
+          "figs": [
+            {
+              "src": "assets/img/case/dao-cheng/10.jpg",
+              "caption": "物料：包装袋、集章卡与贴纸",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/dao-cheng/11.jpg",
+              "caption": "周边：帆布袋、手机壳与猫头包",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/dao-cheng/12.jpg",
+              "caption": "牛仔背带工作服",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/dao-cheng/13.jpg",
+              "caption": "门店外立面",
+              "full": false
+            },
+            {
+              "src": "assets/img/dao-cheng/09.jpg",
+              "caption": "门店空间效果图",
+              "full": false
+            }
+          ]
+        }
+      ],
+      "deckSlides": [
+        "assets/img/case/dao-cheng/01.jpg",
+        "assets/img/case/dao-cheng/02.jpg",
+        "assets/img/case/dao-cheng/03.jpg",
+        "assets/img/case/dao-cheng/04.jpg",
+        "assets/img/case/dao-cheng/05.jpg",
+        "assets/img/case/dao-cheng/06.jpg",
+        "assets/img/case/dao-cheng/07.jpg",
+        "assets/img/case/dao-cheng/08.jpg",
+        "assets/img/case/dao-cheng/09.jpg",
+        "assets/img/case/dao-cheng/10.jpg",
+        "assets/img/case/dao-cheng/11.jpg",
+        "assets/img/case/dao-cheng/12.jpg",
+        "assets/img/case/dao-cheng/13.jpg"
+      ]
+    },
+    {
+      "slug": "kong-bei-ji-hua",
+      "name": "空杯计划",
+      "en": "KONGBEIJIHUA · Campus Coffee",
+      "headline": "开在校园食堂里的快咖啡：从杯量刻度到街头红白招牌",
+      "year": "2023.07",
+      "cats": [
+        "tea",
+        "identity"
+      ],
+      "catLabel": "茶饮咖啡 · 品牌全案",
+      "scope": [
+        "Brand Positioning",
+        "Custom Wordmark",
+        "Cup & Takeaway Packaging",
+        "Storefront Signage"
+      ],
+      "pages": 13,
+      "desc": "开在校园食堂里的日常快咖啡：以杯量刻度叙事重构品牌识别。",
+      "leadSummary": "开在学校食堂里的“快咖啡”：用四种杯量，画出一杯咖啡被慢慢喝空。",
+      "extraStory": "立足人均 15 元的高校高频消费场景，围绕「好咖啡本应日常陪伴」重构书写感粗体标准字，并将咖啡烘焙色调引入杯身贴纸、外卖手提袋与灯箱导视。",
+      "hero": "assets/img/covers/l-kong-bei.jpg",
+      "cover": "assets/img/covers/l-kong-bei.jpg",
+      "portraitCover": "assets/img/covers/l-kong-bei.jpg",
+      "chapters": [
+        {
+          "label": "挑战",
+          "heading": "人均 15 元，开在食堂里",
+          "body": "方案开头先把店定清楚：人均消费 15 元左右，开在学校内和食堂，客群是 18–20 岁的大学生；品牌定位是“物超所值，独特经典风味”，模式是少量座位、以买了带走为主的“快咖啡”。",
+          "figs": [
+            {
+              "src": "assets/img/case/kong-bei-ji-hua/01.jpg",
+              "caption": "标签分析：消费、市场、客群、品牌与模式定位",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/kong-bei-ji-hua/02.jpg",
+              "caption": "关键词：活力、生活、匠心",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "思路",
+          "heading": "让每一杯都“空杯”",
+          "body": "名字来自咖啡师的心愿：结交爱咖啡、懂咖啡的人，也希望每一杯都被喝到见底。标志图形由满杯、大半杯、小半杯、空杯四种杯量组成，表现一杯咖啡随时间慢慢变空。",
+          "figs": [
+            {
+              "src": "assets/img/case/kong-bei-ji-hua/03.jpg",
+              "caption": "标志来源：满杯、半杯、空杯",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/kong-bei-ji-hua/06.jpg",
+              "caption": "标志与“现烘咖啡”组合",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "系统",
+          "heading": "偏书写的粗字，咖啡里取的颜色",
+          "body": "品牌字体偏书写结构，字面较粗、中宫略小、笔画触角圆润，读起来醇厚。色彩取自咖啡豆和咖啡粉：深红、赭红和浅粉。印刷字体用思源黑体和 Objectivity。",
+          "figs": [
+            {
+              "src": "assets/img/case/kong-bei-ji-hua/04.jpg",
+              "caption": "品牌字体的设定",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/kong-bei-ji-hua/05.jpg",
+              "caption": "色彩，取自咖啡豆与咖啡粉",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "落地",
+          "heading": "从一只纸杯到店面招牌",
+          "body": "手册逐项给出规格：纸杯、塑杯、单杯/双杯/四杯外卖袋、封口贴、胸牌和工号牌、书签、店内用笔、帆布袋、店面招牌和入口门牌、立地广告牌、X 展架、点餐单、雨伞、围裙、赠饮券和纸巾。",
+          "figs": [
+            {
+              "src": "assets/img/case/kong-bei-ji-hua/08.jpg",
+              "caption": "纸杯",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/kong-bei-ji-hua/09.jpg",
+              "caption": "塑杯",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/kong-bei-ji-hua/10.jpg",
+              "caption": "外卖袋",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/kong-bei-ji-hua/11.jpg",
+              "caption": "杯套与点餐单",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/kong-bei-ji-hua/12.jpg",
+              "caption": "店面招牌",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/kong-bei-ji-hua/13.jpg",
+              "caption": "海报：课程一堆，先喝咖啡",
+              "full": false
+            }
+          ]
+        }
+      ],
+      "deckSlides": [
+        "assets/img/case/kong-bei-ji-hua/01.jpg",
+        "assets/img/case/kong-bei-ji-hua/02.jpg",
+        "assets/img/case/kong-bei-ji-hua/03.jpg",
+        "assets/img/case/kong-bei-ji-hua/04.jpg",
+        "assets/img/case/kong-bei-ji-hua/05.jpg",
+        "assets/img/case/kong-bei-ji-hua/06.jpg",
+        "assets/img/case/kong-bei-ji-hua/07.jpg",
+        "assets/img/case/kong-bei-ji-hua/08.jpg",
+        "assets/img/case/kong-bei-ji-hua/09.jpg",
+        "assets/img/case/kong-bei-ji-hua/10.jpg",
+        "assets/img/case/kong-bei-ji-hua/11.jpg",
+        "assets/img/case/kong-bei-ji-hua/12.jpg",
+        "assets/img/case/kong-bei-ji-hua/13.jpg"
+      ]
+    },
+    {
+      "slug": "broadway-town",
+      "name": "百老汇小镇",
+      "en": "Broadway Town · Urban District",
+      "headline": "三套并行城市生活区品牌提案，直抵巨型户外裸眼屏幕",
+      "year": "2023.06",
+      "cats": [
+        "catering",
+        "identity",
+        "proposal"
+      ],
+      "catLabel": "城市生活区 · 品牌提案",
+      "scope": [
+        "Direction Proposal (×3)",
+        "Crest & Custom Lettering",
+        "Wayfinding System",
+        "3D Outdoor Screen"
+      ],
+      "pages": 15,
+      "desc": "三套并行的城市艺术商业提案：城堡轮廓、字母图腾与户外导视。",
+      "leadSummary": "一份品牌设计提案，三个方向：城堡建筑、粉色字母 B，和手写的 Town。",
+      "extraStory": "面向城市艺术型商业综合体，同步输出三套差异化视觉提案并直接推演到大型裸眼 3D 户外屏、楼层指示立牌与商圈氛围美陈。",
+      "hero": "assets/img/covers/l-broadway-hero.jpg",
+      "cover": "assets/img/covers/l-broadway.jpg",
+      "portraitCover": "assets/img/covers/l-broadway.jpg",
+      "chapters": [
+        {
+          "label": "思路",
+          "heading": "三套方向，各有一组关键词",
+          "body": "提案给了三套方向。第一套从项目里的城堡建筑出发；第二套的关键词是浪漫、梦幻、百老汇；第三套的关键词是现代、休闲、欢乐。",
+          "figs": [
+            {
+              "src": "assets/img/case/broadway-town/01.jpg",
+              "caption": "设计关键词",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/broadway-town/15.jpg",
+              "caption": "三套标志并排",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "系统",
+          "heading": "方案一与方案二：城堡和字母 B",
+          "body": "方案一以现实中的城堡主视图为原型绘制图形，突出它的独特和好认，配色是橙红、浅粉、米白和黑。方案二把字母 B 画成一朵粉色的花，延展到“城市艺术型生活区”的主画面和楼层导视。",
+          "figs": [
+            {
+              "src": "assets/img/case/broadway-town/02.jpg",
+              "caption": "方案一：从城堡照片到图形",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/broadway-town/03.jpg",
+              "caption": "方案一色彩",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/broadway-town/05.jpg",
+              "caption": "方案二关键词：浪漫、梦幻、百老汇",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/broadway-town/06.jpg",
+              "caption": "方案二标志：粉色字母 B",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/broadway-town/07.jpg",
+              "caption": "方案二主画面：城市艺术型生活区",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "系统",
+          "heading": "方案三：手写 Town 与《星空》的蓝黄",
+          "body": "方案三用手写体的 Town 做字标，色彩从梵高《星空》里取出深蓝和黄，再配上三维人物主视觉。",
+          "figs": [
+            {
+              "src": "assets/img/case/broadway-town/10.jpg",
+              "caption": "方案三关键词：现代、休闲、欢乐",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/broadway-town/11.jpg",
+              "caption": "方案三色彩，取自《星空》",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/broadway-town/12.jpg",
+              "caption": "Town 字标",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "落地",
+          "heading": "大屏、广告牌和导视",
+          "body": "三套方案都放进了真实场景里看：建筑外墙大屏、户外广告牌和楼层导视。",
+          "figs": [
+            {
+              "src": "assets/img/case/broadway-town/04.jpg",
+              "caption": "方案一：建筑外墙大屏",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/broadway-town/08.jpg",
+              "caption": "方案二：楼层导视",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/broadway-town/09.jpg",
+              "caption": "方案二：导视牌",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/broadway-town/14.jpg",
+              "caption": "方案三：户外广告牌",
+              "full": false
+            }
+          ]
+        }
+      ],
+      "deckSlides": [
+        "assets/img/case/broadway-town/01.jpg",
+        "assets/img/case/broadway-town/02.jpg",
+        "assets/img/case/broadway-town/03.jpg",
+        "assets/img/case/broadway-town/04.jpg",
+        "assets/img/case/broadway-town/05.jpg",
+        "assets/img/case/broadway-town/06.jpg",
+        "assets/img/case/broadway-town/07.jpg",
+        "assets/img/case/broadway-town/08.jpg",
+        "assets/img/case/broadway-town/09.jpg",
+        "assets/img/case/broadway-town/10.jpg",
+        "assets/img/case/broadway-town/11.jpg",
+        "assets/img/case/broadway-town/12.jpg",
+        "assets/img/case/broadway-town/13.jpg",
+        "assets/img/case/broadway-town/14.jpg",
+        "assets/img/case/broadway-town/15.jpg"
+      ]
+    },
+    {
+      "slug": "lan-xiang-ji",
+      "name": "兰香记",
+      "en": "LANXIANGJI · Noodle House",
+      "headline": "同一家面馆的双面叙事：书法烟火匠人与克制山水楼阁",
+      "year": "2021",
+      "cats": [
+        "catering",
+        "ip"
+      ],
+      "catLabel": "正餐面馆 · 双稿全案",
+      "scope": [
+        "Dual Visual Directions",
+        "Calligraphy Wordmark",
+        "Editorial Illustration",
+        "Collateral & Bags"
+      ],
+      "pages": 15,
+      "desc": "同一家面馆的两套叙事：老派书法匠人与当代克制山水楼阁。",
+      "leadSummary": "一家面馆的两稿视觉：第一稿是拉面师傅，第二稿是山水和楼阁。",
+      "extraStory": "通过两套平行提案对比传统烟火气与当代东方克制美学，并落地至帆布袋、异形面型卡、外卖杯及立面灯箱海报。",
+      "hero": "assets/img/covers/l-lan-xiang-ji.jpg",
+      "cover": "assets/img/covers/l-lan-xiang-ji.jpg",
+      "portraitCover": "assets/img/covers/p-lan-xiang-ji.jpg",
+      "chapters": [
+        {
+          "label": "思路",
+          "heading": "同一家店，两种讲法",
+          "body": "兰香记做了两稿。第一稿用一位拉面师傅当主角，第二稿换成细线字标和山水插画。",
+          "figs": [
+            {
+              "src": "assets/img/case/lan-xiang-ji/15.jpg",
+              "caption": "两稿标志对比",
+              "full": true
+            }
+          ]
+        },
+        {
+          "label": "系统",
+          "heading": "第一稿：书法字和拉面师傅",
+          "body": "第一稿把书法写的“蘭香記”和拉面师傅放在一起，师傅有拉面、甩面的几组动作。色彩是米灰、黑、红、白四色。",
+          "figs": [
+            {
+              "src": "assets/img/case/lan-xiang-ji/02.jpg",
+              "caption": "拉面师傅形象",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/lan-xiang-ji/03.jpg",
+              "caption": "第一稿色彩：米灰、黑、红、白",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/lan-xiang-ji/04.jpg",
+              "caption": "师傅与字标的组合",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/lan-xiang-ji/05.jpg",
+              "caption": "拉面动作",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "系统",
+          "heading": "第二稿：细线字标和山水插画",
+          "body": "第二稿的字标改用细线，旁边竖排“金城小馆”，配一枚圆形图章；色彩换成橙、蓝、绿、黑；插画里是远山、楼阁、鹿和飞鸟。",
+          "figs": [
+            {
+              "src": "assets/img/case/lan-xiang-ji/09.jpg",
+              "caption": "第二稿标志",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/lan-xiang-ji/10.jpg",
+              "caption": "第二稿色彩：橙、蓝、绿、黑",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/lan-xiang-ji/11.jpg",
+              "caption": "插画：远山、楼阁、鹿与飞鸟",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "落地",
+          "heading": "帆布袋、海报和面型卡",
+          "body": "第一稿延展到帆布袋、店内海报和墙面海报；第二稿延展到名片、纸杯，还有一套面型卡片：韭叶子、毛细、大宽、薄宽、二细、一窝丝、荞麦棱子。",
+          "figs": [
+            {
+              "src": "assets/img/case/lan-xiang-ji/06.jpg",
+              "caption": "第一稿：帆布袋",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/lan-xiang-ji/07.jpg",
+              "caption": "第一稿：店内海报",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/lan-xiang-ji/08.jpg",
+              "caption": "第一稿：墙面海报",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/lan-xiang-ji/12.jpg",
+              "caption": "第二稿：名片",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/lan-xiang-ji/13.jpg",
+              "caption": "第二稿：纸杯",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/lan-xiang-ji/14.jpg",
+              "caption": "第二稿：面型卡片",
+              "full": false
+            }
+          ]
+        }
+      ],
+      "deckSlides": [
+        "assets/img/case/lan-xiang-ji/01.jpg",
+        "assets/img/case/lan-xiang-ji/02.jpg",
+        "assets/img/case/lan-xiang-ji/03.jpg",
+        "assets/img/case/lan-xiang-ji/04.jpg",
+        "assets/img/case/lan-xiang-ji/05.jpg",
+        "assets/img/case/lan-xiang-ji/06.jpg",
+        "assets/img/case/lan-xiang-ji/07.jpg",
+        "assets/img/case/lan-xiang-ji/08.jpg",
+        "assets/img/case/lan-xiang-ji/09.jpg",
+        "assets/img/case/lan-xiang-ji/10.jpg",
+        "assets/img/case/lan-xiang-ji/11.jpg",
+        "assets/img/case/lan-xiang-ji/12.jpg",
+        "assets/img/case/lan-xiang-ji/13.jpg",
+        "assets/img/case/lan-xiang-ji/14.jpg",
+        "assets/img/case/lan-xiang-ji/15.jpg"
+      ]
+    },
+    {
+      "slug": "muse-cup",
+      "name": "灵感杯子 Muse Cup",
+      "en": "Muse Cup · Specialty Coffee",
+      "headline": "调色盘交叠咖啡杯的潮艺吉祥物，点亮高饱和红白咖啡馆",
+      "year": "2023",
+      "cats": [
+        "tea",
+        "ip"
+      ],
+      "catLabel": "咖啡店 · IP 与包装",
+      "scope": [
+        "Mascot IP Design",
+        "Display Typography",
+        "Merch & Badges",
+        "Cafe Space & Signage"
+      ],
+      "pages": 16,
+      "desc": "调色盘加咖啡杯变成贝雷帽小杯子：点亮潮艺咖啡红白视觉延展。",
+      "leadSummary": "一家咖啡店的识别：调色盘加咖啡杯，变成一只戴贝雷帽的杯子。",
+      "extraStory": "将艺术画室的调色盘语言融入咖啡馆日常物料，设计可随节令与杯型变化的灵感表情贴纸、徽章、马克杯及街头红白店招。",
+      "hero": "assets/img/covers/l-muse-cup.jpg",
+      "cover": "assets/img/covers/l-muse-cup.jpg",
+      "portraitCover": "assets/img/covers/l-muse-cup.jpg",
+      "chapters": [
+        {
+          "label": "思路",
+          "heading": "调色盘 + 咖啡杯",
+          "body": "符号由调色盘和咖啡杯组合而成，再用圆形网格校正轮廓。口号是「浓缩的灵感」和「杯儿有艺思！」。",
+          "figs": [
+            {
+              "src": "assets/img/case/muse-cup/01.jpg",
+              "caption": "调色盘加咖啡杯，变成杯子角色",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/muse-cup/02.jpg",
+              "caption": "用圆形网格校正轮廓",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "系统",
+          "heading": "字、色和一组表情",
+          "body": "中文字标“灵感杯子”逐笔调整了细节；英文用 Pacifico，中文辅助字体用喜脉喜欢体。主色是红和米白，配一张粉色和花树照片的情绪板。杯子角色可以和中英文字标横排、竖排组合。",
+          "figs": [
+            {
+              "src": "assets/img/case/muse-cup/03.jpg",
+              "caption": "中文字标细节",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/muse-cup/04.jpg",
+              "caption": "字体：Pacifico 与喜脉喜欢体",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/muse-cup/05.jpg",
+              "caption": "色彩与情绪板",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/muse-cup/06.jpg",
+              "caption": "标志组合",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/muse-cup/10.jpg",
+              "caption": "角色的几种表情",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "落地",
+          "heading": "从门头到马克杯",
+          "body": "识别落到门头灯箱、圆形挑牌、集点卡和名片、杯子与杯套、包装、贴纸、海报、徽章和马克杯，以及整个店面立面。",
+          "figs": [
+            {
+              "src": "assets/img/case/muse-cup/08.jpg",
+              "caption": "圆形挑牌",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/muse-cup/09.jpg",
+              "caption": "名片与集点卡",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/muse-cup/11.jpg",
+              "caption": "图案",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/muse-cup/12.jpg",
+              "caption": "包装与杯套",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/muse-cup/13.jpg",
+              "caption": "贴纸与海报",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/muse-cup/14.jpg",
+              "caption": "徽章与马克杯",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/muse-cup/15.jpg",
+              "caption": "店面立面",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/muse-cup/16.jpg",
+              "caption": "以抽象画为底的海报",
+              "full": false
+            }
+          ]
+        }
+      ],
+      "deckSlides": [
+        "assets/img/case/muse-cup/01.jpg",
+        "assets/img/case/muse-cup/02.jpg",
+        "assets/img/case/muse-cup/03.jpg",
+        "assets/img/case/muse-cup/04.jpg",
+        "assets/img/case/muse-cup/05.jpg",
+        "assets/img/case/muse-cup/06.jpg",
+        "assets/img/case/muse-cup/07.jpg",
+        "assets/img/case/muse-cup/08.jpg",
+        "assets/img/case/muse-cup/09.jpg",
+        "assets/img/case/muse-cup/10.jpg",
+        "assets/img/case/muse-cup/11.jpg",
+        "assets/img/case/muse-cup/12.jpg",
+        "assets/img/case/muse-cup/13.jpg",
+        "assets/img/case/muse-cup/14.jpg",
+        "assets/img/case/muse-cup/15.jpg",
+        "assets/img/case/muse-cup/16.jpg"
+      ]
+    },
+    {
+      "slug": "niu-xiao-ya",
+      "name": "牛小丫",
+      "en": "NIUXIAOYA · Chaoshan Beef Hotpot",
+      "headline": "从汉字「牛」推演双版网格图腾，立住潮汕鲜牛肉火锅识别",
+      "year": "2023",
+      "cats": [
+        "catering",
+        "identity",
+        "ip"
+      ],
+      "catLabel": "潮汕牛肉火锅 · 全案",
+      "scope": [
+        "Grid Crest & Bull Totem",
+        "Character Rebrand",
+        "Tableware & Aprons",
+        "Neon Facade Signage"
+      ],
+      "pages": 16,
+      "desc": "从「牛」字推演的双版视觉工程：几何网格牛头与红黑街头态度。",
+      "leadSummary": "一家潮汕鲜牛肉火锅的标志：从“牛”字出发，做了两版。",
+      "extraStory": "围绕潮汕鲜切牛肉的品质背书，先以标准网格定型黑金牛头图腾及事务包材，再迭代出更具传播锐度与年轻态度的红黑视觉版本。",
+      "hero": "assets/img/covers/l-niu-xiao-ya.jpg",
+      "cover": "assets/img/covers/l-niu-xiao-ya.jpg",
+      "portraitCover": "assets/img/covers/p-niu-xiao-ya.jpg",
+      "chapters": [
+        {
+          "label": "思路",
+          "heading": "品牌的背后是品类",
+          "body": "取「牛小丫」里的“牛”作创意点，突出牛这个传播方向，再结合火锅的属性，把牛的形和锅的轮廓整合在一起。第一版的关键词是健康、体面、精致。",
+          "figs": [
+            {
+              "src": "assets/img/case/niu-xiao-ya/03.jpg",
+              "caption": "牛头与火锅，整合成一个图形",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/niu-xiao-ya/02.jpg",
+              "caption": "关键词：健康、体面、精致",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "系统",
+          "heading": "网格上的牛头和字标",
+          "body": "牛头标志用圆和直线网格构建，字标在同一套网格上校正。色彩来自三张照片：红叶、秋林和一面建筑立面。",
+          "figs": [
+            {
+              "src": "assets/img/case/niu-xiao-ya/04.jpg",
+              "caption": "牛头标志的网格",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/niu-xiao-ya/05.jpg",
+              "caption": "字标的网格",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/niu-xiao-ya/06.jpg",
+              "caption": "色彩来源",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "落地",
+          "heading": "第一版：门头、事务用品和包装",
+          "body": "第一版延展到门头、名片信封等事务用品、易拉罐、包装纸和圆形挑牌。",
+          "figs": [
+            {
+              "src": "assets/img/case/niu-xiao-ya/07.jpg",
+              "caption": "门头",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/niu-xiao-ya/08.jpg",
+              "caption": "事务用品",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/niu-xiao-ya/09.jpg",
+              "caption": "易拉罐",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/niu-xiao-ya/10.jpg",
+              "caption": "包装纸",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/niu-xiao-ya/11.jpg",
+              "caption": "圆形挑牌",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "系统",
+          "heading": "第二版：更有态度的牛",
+          "body": "第二版换成卡通牛头，关键词改为品质、时尚、自信、有态度、新鲜、肉嫩；口号是「好牛出好肉，好肉养好身」，并写明「拒绝腌制、拒绝冷冻、拒绝过夜」。",
+          "figs": [
+            {
+              "src": "assets/img/case/niu-xiao-ya/12.jpg",
+              "caption": "第二版标志",
+              "full": true
+            },
+            {
+              "src": "assets/img/case/niu-xiao-ya/13.jpg",
+              "caption": "第二版关键词",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/niu-xiao-ya/14.jpg",
+              "caption": "口号",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/niu-xiao-ya/15.jpg",
+              "caption": "第二版海报",
+              "full": false
+            },
+            {
+              "src": "assets/img/case/niu-xiao-ya/16.jpg",
+              "caption": "两版标志对比",
+              "full": false
+            }
+          ]
+        }
+      ],
+      "deckSlides": [
+        "assets/img/case/niu-xiao-ya/01.jpg",
+        "assets/img/case/niu-xiao-ya/02.jpg",
+        "assets/img/case/niu-xiao-ya/03.jpg",
+        "assets/img/case/niu-xiao-ya/04.jpg",
+        "assets/img/case/niu-xiao-ya/05.jpg",
+        "assets/img/case/niu-xiao-ya/06.jpg",
+        "assets/img/case/niu-xiao-ya/07.jpg",
+        "assets/img/case/niu-xiao-ya/08.jpg",
+        "assets/img/case/niu-xiao-ya/09.jpg",
+        "assets/img/case/niu-xiao-ya/10.jpg",
+        "assets/img/case/niu-xiao-ya/11.jpg",
+        "assets/img/case/niu-xiao-ya/12.jpg",
+        "assets/img/case/niu-xiao-ya/13.jpg",
+        "assets/img/case/niu-xiao-ya/14.jpg",
+        "assets/img/case/niu-xiao-ya/15.jpg",
+        "assets/img/case/niu-xiao-ya/16.jpg"
+      ]
+    },
+    {
+      "slug": "long-zun-xuan",
+      "name": "龙尊轩",
+      "en": "Noble Dragon · Cantonese Heritage",
+      "headline": "以「宋式极简 × 粤派精奢」重构高端粤菜食礼美学秩序",
+      "year": "2024",
+      "cats": [
+        "catering",
+        "proposal"
+      ],
+      "catLabel": "高端粤菜 · 视觉提案",
+      "scope": [
+        "Brand Positioning",
+        "Manchu Window Motif",
+        "Porcelain & Tea Set",
+        "Editorial Print"
+      ],
+      "pages": 6,
+      "desc": "宋式极简 × 粤派精奢：满洲窗棂纹样落于白瓷食具与黑金海报。",
+      "leadSummary": "以「宋式极简 × 粤派精奢」重构高端粤菜食礼美学秩序",
+      "extraStory": "摒弃传统高端粤菜繁复的堆砌感，提炼广东满洲窗几何棂格与手绘盘龙印记，搭配克制留白的宋体衬线排印，统一白瓷餐器、茶盒及菜单装帧。",
+      "hero": "assets/img/covers/l-long-zun-xuan.jpg",
+      "cover": "assets/img/covers/l-long-zun-xuan.jpg",
+      "portraitCover": "assets/img/covers/l-long-zun-xuan.jpg",
+      "chapters": [
+        {
+          "label": "定位",
+          "heading": "宋式极简 × 粤派精奢文化基因",
+          "body": "从广东建筑窗棂与宋代审美意趣出发，提炼克制而不失温度的东方高端餐饮形象。",
+          "figs": [
+            {
+              "src": "../assets/works/long-zun-xuan/01.jpg",
+              "caption": "品牌定位总览：宋式极简 × 粤派精奢",
+              "full": true
+            },
+            {
+              "src": "../assets/works/long-zun-xuan/02.jpg",
+              "caption": "文化关键词与核心情绪识别构建",
+              "full": false
+            },
+            {
+              "src": "../assets/works/long-zun-xuan/03.jpg",
+              "caption": "手绘龙纹印记与矢量制图规范",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "延展",
+          "heading": "满洲窗棂纹样与白瓷食礼实景",
+          "body": "将经典彩绘满洲窗拆解为现代几何线条图形，落于青白瓷盘碗、菜单册页及纪念茶礼。",
+          "figs": [
+            {
+              "src": "../assets/works/long-zun-xuan/04.jpg",
+              "caption": "粤式满洲窗几何图形提取与配色演绎",
+              "full": true
+            },
+            {
+              "src": "../assets/works/long-zun-xuan/05.jpg",
+              "caption": "经典精品粤菜主推海报系统",
+              "full": false
+            },
+            {
+              "src": "../assets/works/long-zun-xuan/06.jpg",
+              "caption": "经典粤菜 摩登传承 主视觉画面",
+              "full": false
+            }
+          ]
+        }
+      ],
+      "deckSlides": [
+        "../assets/works/long-zun-xuan/01.jpg",
+        "../assets/works/long-zun-xuan/02.jpg",
+        "../assets/works/long-zun-xuan/03.jpg",
+        "../assets/works/long-zun-xuan/04.jpg",
+        "../assets/works/long-zun-xuan/05.jpg",
+        "../assets/works/long-zun-xuan/06.jpg"
+      ]
+    },
+    {
+      "slug": "long-mian-guan",
+      "name": "龙面馆",
+      "en": "Dragon Noodles Academy · 2025",
+      "headline": "功夫起笔定制汉字与金龙纹章，重铸港式鲜熬私房面全案",
+      "year": "2025",
+      "cats": [
+        "catering",
+        "identity"
+      ],
+      "catLabel": "港式私房面 · 全案",
+      "scope": [
+        "Custom Calligraphy Wordmark",
+        "Embroidered Dragon Crest",
+        "Menu & Bowl Ware",
+        "Takeaway System"
+      ],
+      "pages": 6,
+      "desc": "为香港鲜熬私房面定制功夫起笔字标与金龙纹章，统一菜单与器皿。",
+      "leadSummary": "功夫起笔定制汉字与金龙纹章，重铸港式鲜熬私房面全案",
+      "extraStory": "品牌字体源自传统书法行书结构并融入功夫招式之刚劲转折，主色选用朱红与玄黑形成强烈视觉张力，延展至外卖提袋、面碗贴标与海报系统。",
+      "hero": "assets/img/covers/l-long-mian-guan.jpg",
+      "cover": "assets/img/covers/l-long-mian-guan.jpg",
+      "portraitCover": "assets/img/covers/l-long-mian-guan.jpg",
+      "chapters": [
+        {
+          "label": "字体",
+          "heading": "行书起笔与功夫劲道定制标准字",
+          "body": "基于手写行书笔画进行现代化矢量化修整，保留顿挫骨感并植入东方盘龙图腾。",
+          "figs": [
+            {
+              "src": "../assets/works/long-mian-guan/01.jpg",
+              "caption": "金色盘龙刺绣图腾与黑金主视觉",
+              "full": true
+            },
+            {
+              "src": "../assets/works/long-mian-guan/02.jpg",
+              "caption": "鲜熬私房面品牌故事与双版本标准字",
+              "full": false
+            },
+            {
+              "src": "assets/img/brands/long-mian-guan-type.jpg",
+              "caption": "定制字形笔画拆解与结构规范",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "应用",
+          "heading": "碗碟餐具、朱红菜单与外卖提袋落地",
+          "body": "围绕鲜红与玄黑高反差品牌色，完成从外卖打包提袋到堂食面碗、VIP 点单册的全系统交付。",
+          "figs": [
+            {
+              "src": "../assets/works/long-mian-guan/03.jpg",
+              "caption": "朱红礼盒与标准字横向延展组合",
+              "full": false
+            },
+            {
+              "src": "../assets/works/long-mian-guan/04.jpg",
+              "caption": "多维徽章印记与黑金辅助图形矩阵",
+              "full": false
+            },
+            {
+              "src": "../assets/works/long-mian-guan/05.jpg",
+              "caption": "现炒海鲜与私房面双海报主视觉",
+              "full": true
+            }
+          ]
+        }
+      ],
+      "deckSlides": [
+        "../assets/works/long-mian-guan/01.jpg",
+        "../assets/works/long-mian-guan/02.jpg",
+        "../assets/works/long-mian-guan/03.jpg",
+        "../assets/works/long-mian-guan/04.jpg",
+        "../assets/works/long-mian-guan/05.jpg",
+        "assets/img/brands/long-mian-guan-type.jpg"
+      ]
+    },
+    {
+      "slug": "liu-fang-cha-she",
+      "name": "留芳茶社",
+      "en": "Taizhou Brunch · 2025",
+      "headline": "将泰州早茶文化与竹笼器皿转化为当代朱红品牌视觉印记",
+      "year": "2025",
+      "cats": [
+        "tea",
+        "proposal"
+      ],
+      "catLabel": "新中式早茶 · 提案",
+      "scope": [
+        "Brand Story",
+        "Typographic Seal",
+        "Steamer & Tea Illustration",
+        "Packaging & Gift Boxes"
+      ],
+      "pages": 6,
+      "desc": "泰州早茶文化茶叙空间建构：笼屉意象与朱红当代茶礼包装系统。",
+      "leadSummary": "将泰州早茶文化与竹笼器皿转化为当代朱红品牌视觉印记",
+      "extraStory": "溯源百年泰州早茶与梅兰芳戏曲文化气韵，以现代矢量化重绘包子笼屉、早茶器皿与印章标贴，打通伴手茶礼盒及门店视觉导视。",
+      "hero": "assets/img/covers/l-liu-fang.jpg",
+      "cover": "assets/img/covers/l-liu-fang.jpg",
+      "portraitCover": "assets/img/covers/l-liu-fang.jpg",
+      "chapters": [
+        {
+          "label": "溯源",
+          "heading": "百年泰州早茶与梅派美学灵感",
+          "body": "提炼传统茶楼窗格建筑轮廓与蒸笼纹理，重塑当代新中式早茶叙事语境。",
+          "figs": [
+            {
+              "src": "../assets/works/liu-fang-cha-she/01.jpg",
+              "caption": "泰州早茶空间主视觉与戏剧人物叠印",
+              "full": true
+            },
+            {
+              "src": "../assets/works/liu-fang-cha-she/02.jpg",
+              "caption": "品牌缘起、宋体标徽与版式字阶",
+              "full": false
+            },
+            {
+              "src": "../assets/works/liu-fang-cha-she/03.jpg",
+              "caption": "留芳茶社定制标准字正负稿测试",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "包装",
+          "heading": "茶礼印记系统与异形包装盒开发",
+          "body": "结合蒸笼褶皱造型延展出专属图标集、喜庆朱红礼盒与可复用茶包吊牌。",
+          "figs": [
+            {
+              "src": "../assets/works/liu-fang-cha-she/04.jpg",
+              "caption": "主徽标、横竖版组合及辅助建筑图形",
+              "full": false
+            },
+            {
+              "src": "../assets/works/liu-fang-cha-she/05.jpg",
+              "caption": "朱红竹笼包子建筑意象主题海报",
+              "full": false
+            },
+            {
+              "src": "assets/img/brands/liu-fang.jpg",
+              "caption": "伴手茶礼盒结构刀版与成品印制合集",
+              "full": true
+            }
+          ]
+        }
+      ],
+      "deckSlides": [
+        "../assets/works/liu-fang-cha-she/01.jpg",
+        "../assets/works/liu-fang-cha-she/02.jpg",
+        "../assets/works/liu-fang-cha-she/03.jpg",
+        "../assets/works/liu-fang-cha-she/04.jpg",
+        "../assets/works/liu-fang-cha-she/05.jpg",
+        "assets/img/brands/liu-fang.jpg"
+      ]
+    },
+    {
+      "slug": "gala",
+      "name": "Gála Yogurt · 伽乐酸奶",
+      "en": "Just Have Fun · 2024",
+      "headline": "面向 Z 世代的高饱和荧光绿粉碰撞，打造 32 页希腊酸奶品牌系统",
+      "year": "2024",
+      "cats": [
+        "tea",
+        "identity"
+      ],
+      "catLabel": "新消费酸奶 · 全案 32P",
+      "scope": [
+        "Brand Strategy",
+        "Pixel-Curve Monogram (á)",
+        "Cup & Spoon Packaging",
+        "32P Visual Identity Manual"
+      ],
+      "pages": 32,
+      "desc": "面向 Z 世代的希腊酸奶全案：高饱和荧光撞色覆盖全系杯型与礼袋。",
+      "leadSummary": "面向 Z 世代的高饱和荧光绿粉碰撞，打造 32 页希腊酸奶品牌系统",
+      "extraStory": "聚焦年轻群体的即时快乐情绪「Just Have Fun」，用跳脱的荧光绿（#66FF00）与玫粉（#FF66CC）搭建极具街拍传播力的超级符号杯型、手袋及矩阵海报。",
+      "hero": "assets/img/covers/l-gala.jpg",
+      "cover": "assets/img/covers/l-gala.jpg",
+      "portraitCover": "assets/img/covers/p-gala.jpg",
+      "chapters": [
+        {
+          "label": "符号",
+          "heading": "Z 世代字母音调符号 á 与赛博碰撞色彩",
+          "body": "以高能荧光绿与玫粉色击穿常规酸奶货架的寡淡白底，树立极高街头辨识度的杯体标识。",
+          "figs": [
+            {
+              "src": "../job/g/gala/12.jpg",
+              "caption": "高饱和荧光粉杯体手持街头视觉实拍",
+              "full": true
+            },
+            {
+              "src": "../job/g/gala/06.jpg",
+              "caption": "空间粉调灯光情绪与品牌氛围设定",
+              "full": false
+            },
+            {
+              "src": "../job/g/gala/08.jpg",
+              "caption": "核心色彩体系规范（#FF66CC / #66FF00）",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "延展",
+          "heading": "格纹像素矩阵、杯体贴纸与礼品手提袋",
+          "body": "依托 32 页完整品牌全案，将像素格与波浪字排系统推演至不同容量酸奶杯、勺贴与外卖礼袋。",
+          "figs": [
+            {
+              "src": "../job/g/gala/18.jpg",
+              "caption": "全系杯型阵列俯拍视觉合集",
+              "full": true
+            },
+            {
+              "src": "../job/g/gala/13.jpg",
+              "caption": "多款手提礼袋与字母图形满版编排",
+              "full": false
+            },
+            {
+              "src": "../job/g/gala/15.jpg",
+              "caption": "「不如慢下来，加点乐子吧」社交海报",
+              "full": false
+            },
+            {
+              "src": "../job/g/gala/19.jpg",
+              "caption": "品牌主海报与动态视觉格纹构成",
+              "full": false
+            },
+            {
+              "src": "../job/g/gala/22.jpg",
+              "caption": "荧光视觉延展包装与冰品概念海报",
+              "full": false
+            },
+            {
+              "src": "assets/img/brands/gala.jpg",
+              "caption": "完整 32 页酸奶包装与物料矩阵全览",
+              "full": true
+            }
+          ]
+        }
+      ],
+      "deckSlides": [
+        "assets/img/brands/gala.jpg",
+        "../job/g/gala/01.jpg",
+        "../job/g/gala/02.jpg",
+        "../job/g/gala/03.jpg",
+        "../job/g/gala/04.jpg",
+        "../job/g/gala/05.jpg",
+        "../job/g/gala/06.jpg",
+        "../job/g/gala/07.jpg",
+        "../job/g/gala/08.jpg",
+        "../job/g/gala/09.jpg",
+        "../job/g/gala/10.jpg",
+        "../job/g/gala/11.jpg",
+        "../job/g/gala/12.jpg",
+        "../job/g/gala/13.jpg",
+        "../job/g/gala/14.jpg",
+        "../job/g/gala/15.jpg",
+        "../job/g/gala/16.jpg",
+        "../job/g/gala/17.jpg",
+        "../job/g/gala/18.jpg",
+        "../job/g/gala/19.jpg",
+        "../job/g/gala/20.jpg",
+        "../job/g/gala/21.jpg",
+        "../job/g/gala/22.jpg",
+        "../job/g/gala/23.jpg",
+        "../job/g/gala/24.jpg",
+        "../job/g/gala/25.jpg",
+        "../job/g/gala/26.jpg",
+        "../job/g/gala/27.jpg",
+        "../job/g/gala/28.jpg",
+        "../job/g/gala/29.jpg",
+        "../job/g/gala/30.jpg",
+        "../job/g/gala/31.jpg"
+      ]
+    },
+    {
+      "slug": "hera",
+      "name": "HERA 赫她",
+      "en": "Science & Beauty Center · 2025",
+      "headline": "「水核力场」科技美肤塑形中心：41 页护肤与曲线空间系统",
+      "year": "2025",
+      "cats": [
+        "identity",
+        "proposal"
+      ],
+      "catLabel": "科技美肤 · 全案 41P",
+      "scope": [
+        "Visual Architecture",
+        "Monogram Symbol",
+        "Skincare Bottle Packaging",
+        "Interior Wayfinding (41P)"
+      ],
+      "pages": 41,
+      "desc": "科技美肤塑形中心全案视觉：极简弧形空间、护肤礼盒与 41 页手册。",
+      "leadSummary": "「水核力场」科技美肤塑形中心：41 页护肤与曲线空间系统",
+      "extraStory": "平衡医疗科技严谨感与温和肌肤触感，确立低饱和暖沙灰与深咖琥珀瓶器规范，在 41 页完整全案中贯通名片、精华瓶贴、丝带礼盒与曲线接待空间。",
+      "hero": "assets/img/covers/l-hera.jpg",
+      "cover": "assets/img/covers/l-hera.jpg",
+      "portraitCover": "assets/img/covers/l-hera.jpg",
+      "chapters": [
+        {
+          "label": "识别",
+          "heading": "「水核力场」双字母交叠徽标与中性字阶",
+          "body": "在 41 页全案规范中平衡医学皮肤科的精密信赖感与现代女性柔和审美秩序。",
+          "figs": [
+            {
+              "src": "../job/g/hera/20.jpg",
+              "caption": "HERA 赫她科技美肤中心弧形空间实景前台",
+              "full": true
+            },
+            {
+              "src": "../job/g/hera/05.jpg",
+              "caption": "主字标标准网格比例与衬线切角研究",
+              "full": false
+            },
+            {
+              "src": "../job/g/hera/07.jpg",
+              "caption": "女性轮廓负空间徽标与中英文组合标",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "产品与空间",
+          "heading": "琥珀护肤瓶器、礼盒触感与 41 页手册落地",
+          "body": "统一精华瓶身烫印标签、高定丝带礼品袋、名片套装及廊道肌肤管理视觉墙面。",
+          "figs": [
+            {
+              "src": "../job/g/hera/15.jpg",
+              "caption": "深琥珀面霜瓶体与膏体肌理概念摄影",
+              "full": true
+            },
+            {
+              "src": "../job/g/hera/11.jpg",
+              "caption": "水光肌理氛围海报与护肤主题延展",
+              "full": false
+            },
+            {
+              "src": "../job/g/hera/16.jpg",
+              "caption": "会员卡、商务名片与高端黑金印刷规范",
+              "full": false
+            },
+            {
+              "src": "../job/g/hera/18.jpg",
+              "caption": "品牌护肤礼盒开箱结构与特种纸手提袋",
+              "full": false
+            },
+            {
+              "src": "assets/img/brands/hera.jpg",
+              "caption": "41 页完整视觉体系与物料总览展板",
+              "full": true
+            }
+          ]
+        }
+      ],
+      "deckSlides": [
+        "assets/img/brands/hera.jpg",
+        "../job/g/hera/01.jpg",
+        "../job/g/hera/02.jpg",
+        "../job/g/hera/03.jpg",
+        "../job/g/hera/04.jpg",
+        "../job/g/hera/05.jpg",
+        "../job/g/hera/06.jpg",
+        "../job/g/hera/07.jpg",
+        "../job/g/hera/08.jpg",
+        "../job/g/hera/09.jpg",
+        "../job/g/hera/10.jpg",
+        "../job/g/hera/11.jpg",
+        "../job/g/hera/12.jpg",
+        "../job/g/hera/13.jpg",
+        "../job/g/hera/14.jpg",
+        "../job/g/hera/15.jpg",
+        "../job/g/hera/16.jpg",
+        "../job/g/hera/17.jpg",
+        "../job/g/hera/18.jpg",
+        "../job/g/hera/19.jpg",
+        "../job/g/hera/20.jpg",
+        "../job/g/hera/21.jpg",
+        "../job/g/hera/22.jpg",
+        "../job/g/hera/23.jpg",
+        "../job/g/hera/24.jpg",
+        "../job/g/hera/25.jpg",
+        "../job/g/hera/26.jpg",
+        "../job/g/hera/27.jpg",
+        "../job/g/hera/28.jpg",
+        "../job/g/hera/29.jpg",
+        "../job/g/hera/30.jpg",
+        "../job/g/hera/31.jpg",
+        "../job/g/hera/32.jpg",
+        "../job/g/hera/33.jpg",
+        "../job/g/hera/34.jpg",
+        "../job/g/hera/35.jpg",
+        "../job/g/hera/36.jpg",
+        "../job/g/hera/37.jpg",
+        "../job/g/hera/38.jpg",
+        "../job/g/hera/39.jpg",
+        "../job/g/hera/40.jpg"
+      ]
+    },
+    {
+      "slug": "muman",
+      "name": "Muman Moment · 慕漫",
+      "en": "Bakery & Coffee Lifestyle",
+      "headline": "蜗牛与可颂共生的慢漫哲思，落地法式橄榄绿街区咖啡烘焙坊",
+      "year": "2024",
+      "cats": [
+        "tea",
+        "ip"
+      ],
+      "catLabel": "咖啡烘焙 · 全案 20P",
+      "scope": [
+        "Brand Story & Mascot",
+        "Logo & Seal",
+        "Kraft Paper Packaging",
+        "Parisian Storefront Design"
+      ],
+      "pages": 20,
+      "desc": "从可颂与蜗牛共生的「慢漫」符号出发，延展杯套、纸袋与法式门头。",
+      "leadSummary": "蜗牛与可颂共生的慢漫哲思，落地法式橄榄绿街区咖啡烘焙坊",
+      "extraStory": "借由清晨现烤可颂纹理与蜗牛壳意象融合出独特品牌徽记，搭配牛皮纸烘焙袋、外带双杯托及深橄榄绿法式木构门头，营造松弛的社区烘焙社交场景。",
+      "hero": "assets/img/covers/l-muman.jpg",
+      "cover": "assets/img/covers/l-muman.jpg",
+      "portraitCover": "assets/img/covers/p-muman.jpg",
+      "chapters": [
+        {
+          "label": "叙事",
+          "heading": "蜗牛与可颂共生的社区「慢漫」符号",
+          "body": "将可颂层酥纹理与蜗牛漫步的闲适节奏相融，建立兼具法式优雅与手作温度的标志。",
+          "figs": [
+            {
+              "src": "../job/g/muman/19.jpg",
+              "caption": "深橄榄绿法式拱门门店立面与店招实景",
+              "full": true
+            },
+            {
+              "src": "../job/g/muman/07.jpg",
+              "caption": "主标识系统与深橄榄/暖沙双色适配",
+              "full": false
+            },
+            {
+              "src": "../job/g/muman/10.jpg",
+              "caption": "蜗牛与可颂共生形态手绘推演图解",
+              "full": false
+            }
+          ]
+        },
+        {
+          "label": "包装与街头",
+          "heading": "外带咖啡杯、牛皮烘焙袋与双杯手提托",
+          "body": "所有外带器皿沿用暖调原浆纸与深棕油墨，营造不喧哗却令人留步的街角烘焙体验。",
+          "figs": [
+            {
+              "src": "../job/g/muman/13.jpg",
+              "caption": "阳光斜照下的纸杯外带桌面日常场景",
+              "full": false
+            },
+            {
+              "src": "../job/g/muman/14.jpg",
+              "caption": "可颂牛皮纸烘焙包装袋与插画徽记",
+              "full": false
+            },
+            {
+              "src": "../job/g/muman/12.jpg",
+              "caption": "门口 A 字牌与遮阳篷布街道导视落地",
+              "full": false
+            },
+            {
+              "src": "../job/g/muman/18.jpg",
+              "caption": "外卖双杯卡纸提托与菜单单页实拍",
+              "full": false
+            },
+            {
+              "src": "../job/w-muman-moment-1.jpg",
+              "caption": "可颂面包实物、蜗牛吉祥物与店名组合",
+              "full": true
+            }
+          ]
+        }
+      ],
+      "deckSlides": [
+        "../job/w-muman-moment-1.jpg",
+        "../job/g/muman/01.jpg",
+        "../job/g/muman/02.jpg",
+        "../job/g/muman/03.jpg",
+        "../job/g/muman/04.jpg",
+        "../job/g/muman/05.jpg",
+        "../job/g/muman/06.jpg",
+        "../job/g/muman/07.jpg",
+        "../job/g/muman/08.jpg",
+        "../job/g/muman/09.jpg",
+        "../job/g/muman/10.jpg",
+        "../job/g/muman/11.jpg",
+        "../job/g/muman/12.jpg",
+        "../job/g/muman/13.jpg",
+        "../job/g/muman/14.jpg",
+        "../job/g/muman/15.jpg",
+        "../job/g/muman/16.jpg",
+        "../job/g/muman/17.jpg",
+        "../job/g/muman/18.jpg",
+        "../job/g/muman/19.jpg"
+      ]
+    },
+    {
+      "slug": "ben-xiao-liu",
+      "name": "笨小六",
+      "en": "Benxiaoliu · Hunan Kitchen",
+      "headline": "国潮市井下饭湘菜：围绕原创 IP 打造 3D 门头与红白市集堂食",
+      "year": "2024",
+      "cats": [
+        "catering",
+        "ip"
+      ],
+      "catLabel": "下饭湘菜 · IP 与 3D 门头",
+      "scope": [
+        "Character Modeling",
+        "3D Storefront Facade",
+        "Interior Menu Walls",
+        "Outdoor Signage"
+      ],
+      "pages": 4,
+      "desc": "国潮市井下饭湘菜：3D 立体门头装置、红白条纹遮阳棚与堂食空间。",
+      "leadSummary": "国潮市井下饭湘菜：围绕原创 IP 打造 3D 门头与红白市集堂食",
+      "extraStory": "围绕「让你多吃两碗饭」的核心卖点，强化高记忆红白条纹棚与复古灯笼矩阵，将品牌口号直接放大为街道可交互的三维门头视觉工程。",
+      "hero": "assets/img/covers/l-ben-xiao-liu.jpg",
+      "cover": "assets/img/covers/l-ben-xiao-liu.jpg",
+      "portraitCover": "assets/img/covers/l-ben-xiao-liu.jpg",
+      "chapters": [
+        {
+          "label": "3D 门头与空间",
+          "heading": "红白条纹市集遮阳棚与立体堂食动线",
+          "body": "紧扣「让你多吃两碗饭」的刚需餐饮定位，以立体发光招牌与墙面手绘打造高效转化门店。",
+          "figs": [
+            {
+              "src": "../job/w-ben-xiao-liu-1.jpg",
+              "caption": "正面 3D 门头立面、灯笼阵列与红白条纹棚",
+              "full": true
+            },
+            {
+              "src": "assets/img/brands/ben-xiao-liu-3d.jpg",
+              "caption": "三维立体堂食内部动线、明档档口与吊鱼装置",
+              "full": false
+            },
+            {
+              "src": "../job/w-ben-xiao-liu-2.jpg",
+              "caption": "门口特惠水牌与立体窗户开合立面细节",
+              "full": false
+            }
+          ]
+        }
+      ],
+      "deckSlides": [
+        "../job/w-ben-xiao-liu-1.jpg",
+        "assets/img/brands/ben-xiao-liu-3d.jpg",
+        "../job/w-ben-xiao-liu-2.jpg",
+        "assets/img/brands/ben-xiao-liu.jpg"
+      ]
+    },
+    {
+      "slug": "mei-wei",
+      "name": "美味美锅",
+      "en": "MEIWEIMEIGUO · Sichuan Pot",
+      "headline": "融合川剧变脸熊猫 IP 与山川牌楼印章的高识别川香锅封装系统",
+      "year": "2023",
+      "cats": [
+        "catering",
+        "ip"
+      ],
+      "catLabel": "川香锅 · IP 与包装",
+      "scope": [
+        "Opera Panda Mascot",
+        "Seal & Pattern Matrix",
+        "Badge & Tote Merch",
+        "Tableware Graphics"
+      ],
+      "pages": 2,
+      "desc": "川香锅品牌升级：川剧熊猫 IP 形象、朱红纹样带与外带封装系统。",
+      "leadSummary": "融合川剧变脸熊猫 IP 与山川牌楼印章的高识别川香锅封装系统",
+      "extraStory": "抽取川剧脸谱冠帽与大熊猫特征合成品牌超级吉祥物，配合对角反复织带纹样、帆布袋、餐巾纸及瓷盘印花，让重口味川菜具备高饱和潮趣表达。",
+      "hero": "assets/img/covers/l-mei-wei.jpg",
+      "cover": "assets/img/covers/l-mei-wei.jpg",
+      "portraitCover": "assets/img/covers/l-mei-wei.jpg",
+      "chapters": [
+        {
+          "label": "IP 与纹样",
+          "heading": "川剧脸谱熊猫角色与满版织带识别矩阵",
+          "body": "将川味沸腾火热与戏曲脸谱冠饰提炼为鲜明熊猫 IP 形象，打通徽章、帆布袋与外带盘具包装。",
+          "figs": [
+            {
+              "src": "assets/img/covers/l-mei-wei.jpg",
+              "caption": "满版熊猫皇冠暗纹与 MEIWEIMEIGUO 视觉织带",
+              "full": true
+            },
+            {
+              "src": "assets/img/brands/mei-wei-mei-guo.jpg",
+              "caption": "IP 推演过程、双口味勋章及帆布袋瓷盘全系应用",
+              "full": true
+            }
+          ]
+        }
+      ],
+      "deckSlides": [
+        "assets/img/brands/mei-wei-mei-guo.jpg",
+        "assets/img/covers/l-mei-wei.jpg"
+      ]
+    },
+    {
+      "slug": "ye-zhi-qing",
+      "name": "椰知卿 & 商业绘本",
+      "en": "Coconut Flavor · Packaging & Illustration",
+      "headline": "以椰为经纬的自然美学食研礼盒与系列高饱和商业视觉企划",
+      "year": "2024",
+      "cats": [
+        "tea",
+        "ip"
+      ],
+      "catLabel": "食研礼盒 · 原创绘本",
+      "scope": [
+        "Brand Monogram (Y)",
+        "Natural Kraft Packaging",
+        "Editorial Photography Direction",
+        "Commercial Illustration"
+      ],
+      "pages": 4,
+      "desc": "自然美学食研所：以椰为经纬打通茶饮礼盒包装，附原创商业绘本。",
+      "leadSummary": "以椰为经纬的自然美学食研礼盒与系列高饱和商业视觉企划",
+      "extraStory": "围绕「不负美食不负卿」的温暖日常叙事，以手写花体字母 Y 作为符号母题，串联特种牛皮纸手提袋、茶叶封套与清新薄荷绿街边店门。",
+      "hero": "assets/img/covers/l-ye-zhi-qing.jpg",
+      "cover": "assets/img/covers/l-ye-zhi-qing.jpg",
+      "portraitCover": "assets/img/covers/l-ye-zhi-qing.jpg",
+      "chapters": [
+        {
+          "label": "自然食研与绘本",
+          "heading": "手写 Y 字母符号、牛皮礼盒与商业绘本专题",
+          "body": "围绕「不负美食不负卿」打造自然清新的椰香食研礼盒与薄荷绿街头店门，并收录过往高饱和商业企划。",
+          "figs": [
+            {
+              "src": "../job/p7.jpg",
+              "caption": "椰汁涟漪摄影氛围、花体 Y 标与品牌态度版式",
+              "full": true
+            },
+            {
+              "src": "../job/p8.jpg",
+              "caption": "特种牛皮纸手提袋、茶叶封套与薄荷绿门头实景",
+              "full": true
+            },
+            {
+              "src": "../job/p6.jpg",
+              "caption": "「椰知卿」标准字与核心符号网格拆解",
+              "full": false
+            },
+            {
+              "src": "assets/img/brands/illustration.jpg",
+              "caption": "系列高饱和节日商业视觉与专题插画合集",
+              "full": false
+            }
+          ]
+        }
+      ],
+      "deckSlides": [
+        "../job/p7.jpg",
+        "../job/p8.jpg",
+        "../job/p6.jpg",
+        "assets/img/brands/ye-zhi-qing.jpg"
+      ]
+    }
+  ],
+  "bentoOrder": [
+    "dao-cheng",
+    "kong-bei-ji-hua",
+    "broadway-town",
+    "niu-xiao-ya",
+    "muse-cup",
+    "liu-fang-cha-she",
+    "lan-xiang-ji",
+    "long-zun-xuan",
+    "long-mian-guan",
+    "gala",
+    "hera",
+    "ye-zhi-qing",
+    "muman",
+    "ben-xiao-liu",
+    "mei-wei"
+  ],
+  "lettering": [
+    {
+      "id": 1,
+      "src": "assets/fonts-work/1.png",
+      "label": "LETTERING · 01"
+    },
+    {
+      "id": 2,
+      "src": "assets/fonts-work/2.png",
+      "label": "LETTERING · 02"
+    },
+    {
+      "id": 3,
+      "src": "assets/fonts-work/3.png",
+      "label": "LETTERING · 03"
+    },
+    {
+      "id": 4,
+      "src": "assets/fonts-work/4.png",
+      "label": "LETTERING · 04"
+    },
+    {
+      "id": 5,
+      "src": "assets/fonts-work/5.png",
+      "label": "LETTERING · 05"
+    },
+    {
+      "id": 6,
+      "src": "assets/fonts-work/6.png",
+      "label": "LETTERING · 06"
+    },
+    {
+      "id": 7,
+      "src": "assets/fonts-work/7.png",
+      "label": "LETTERING · 07"
+    },
+    {
+      "id": 8,
+      "src": "assets/fonts-work/8.png",
+      "label": "LETTERING · 08"
+    },
+    {
+      "id": 9,
+      "src": "assets/fonts-work/9.png",
+      "label": "LETTERING · 09"
+    },
+    {
+      "id": 10,
+      "src": "assets/fonts-work/10.png",
+      "label": "LETTERING · 10"
+    },
+    {
+      "id": 11,
+      "src": "assets/fonts-work/11.png",
+      "label": "LETTERING · 11"
+    },
+    {
+      "id": 12,
+      "src": "assets/fonts-work/12.png",
+      "label": "LETTERING · 12"
+    },
+    {
+      "id": 13,
+      "src": "assets/fonts-work/13.png",
+      "label": "LETTERING · 13"
+    },
+    {
+      "id": 14,
+      "src": "assets/fonts-work/14.png",
+      "label": "LETTERING · 14"
+    },
+    {
+      "id": 15,
+      "src": "assets/fonts-work/15.png",
+      "label": "LETTERING · 15"
+    },
+    {
+      "id": 16,
+      "src": "assets/fonts-work/16.png",
+      "label": "LETTERING · 16"
+    },
+    {
+      "id": 17,
+      "src": "assets/fonts-work/17.png",
+      "label": "LETTERING · 17"
+    },
+    {
+      "id": 18,
+      "src": "assets/fonts-work/18.png",
+      "label": "LETTERING · 18"
+    }
+  ],
+  "marks": [
+    {
+      "slug": "daocheng",
+      "src": "assets/logos/daocheng.png",
+      "name": "01 · 稻成酸菜鱼",
+      "row": 1
+    },
+    {
+      "slug": "kongbei",
+      "src": "assets/logos/kongbei.png",
+      "name": "02 · 空杯计划",
+      "row": 1
+    },
+    {
+      "slug": "broadway-town",
+      "src": "assets/logos/broadway-town.png",
+      "name": "03 · 百老汇小镇",
+      "row": 1
+    },
+    {
+      "slug": "broadway-castle",
+      "src": "assets/logos/broadway-castle.png",
+      "name": "04 · 城堡徽章",
+      "row": 1
+    },
+    {
+      "slug": "broadway-b",
+      "src": "assets/logos/broadway-b.png",
+      "name": "05 · B 图腾标",
+      "row": 1
+    },
+    {
+      "slug": "lanxiangji-a",
+      "src": "assets/logos/lanxiangji-a.png",
+      "name": "06 · 兰香记",
+      "row": 1
+    },
+    {
+      "slug": "lanxiangji-b",
+      "src": "assets/logos/lanxiangji-b.png",
+      "name": "07 · 兰香记印章",
+      "row": 1
+    },
+    {
+      "slug": "musecup",
+      "src": "assets/logos/musecup.png",
+      "name": "08 · MUSE CUP",
+      "row": 1
+    },
+    {
+      "slug": "niuxiaoya",
+      "src": "assets/logos/niuxiaoya.png",
+      "name": "09 · 牛小丫",
+      "row": 2
+    },
+    {
+      "slug": "niuxiaoya-bull",
+      "src": "assets/logos/niuxiaoya-bull.png",
+      "name": "10 · 牛头图腾",
+      "row": 2
+    },
+    {
+      "slug": "longzunxuan",
+      "src": "assets/logos/longzunxuan.png",
+      "name": "11 · 龙尊轩",
+      "row": 2
+    },
+    {
+      "slug": "longmianguan",
+      "src": "assets/logos/longmianguan.png",
+      "name": "12 · 龙面馆",
+      "row": 2
+    },
+    {
+      "slug": "liufang",
+      "src": "assets/logos/liufang.png",
+      "name": "13 · 留芳茶社",
+      "row": 2
+    },
+    {
+      "slug": "meiwei-mountain",
+      "src": "assets/logos/meiwei-mountain.png",
+      "name": "14 · 美味美锅山川",
+      "row": 2
+    },
+    {
+      "slug": "meiwei-panda",
+      "src": "assets/logos/meiwei-panda.png",
+      "name": "15 · 熊猫 IP",
+      "row": 2
+    },
+    {
+      "slug": "meiwei-seal",
+      "src": "assets/logos/meiwei-seal.png",
+      "name": "16 · 美味美锅印章",
+      "row": 2
+    }
+  ],
+  "marqueeRow1": [
+    {
+      "src": "assets/logos/daocheng.png",
+      "name": "稻成酸菜鱼"
+    },
+    {
+      "src": "assets/logos/kongbei.png",
+      "name": "空杯计划"
+    },
+    {
+      "src": "assets/logos/broadway-town.png",
+      "name": "百老汇小镇"
+    },
+    {
+      "src": "assets/logos/lanxiangji-a.png",
+      "name": "兰香记"
+    },
+    {
+      "src": "assets/logos/musecup.png",
+      "name": "灵感杯子"
+    },
+    {
+      "src": "assets/logos/niuxiaoya.png",
+      "name": "牛小丫"
+    },
+    {
+      "src": "assets/logos/longmianguan.png",
+      "name": "龙面馆"
+    },
+    {
+      "src": "assets/logos/longzunxuan.png",
+      "name": "龙尊轩"
+    }
+  ],
+  "marqueeRow2": [
+    {
+      "src": "assets/logos/liufang.png",
+      "name": "留芳茶社"
+    },
+    {
+      "src": "assets/logos/broadway-castle.png",
+      "name": "百老汇城堡"
+    },
+    {
+      "src": "assets/logos/niuxiaoya-bull.png",
+      "name": "牛小丫图腾"
+    },
+    {
+      "src": "assets/logos/lanxiangji-b.png",
+      "name": "兰香记印章"
+    },
+    {
+      "src": "assets/logos/meiwei-panda.png",
+      "name": "美味美锅熊猫"
+    },
+    {
+      "src": "assets/logos/meiwei-mountain.png",
+      "name": "美味美锅山川"
+    },
+    {
+      "src": "assets/logos/broadway-b.png",
+      "name": "百老汇 B 标"
+    },
+    {
+      "src": "assets/logos/meiwei-seal.png",
+      "name": "美味美锅印章"
+    }
+  ],
+  "about": {
+    "introStatement": "让设计不飘在概念图里，而是站在街角发光、落在手心有质感。我是石强强，用十一年商业视觉实战，为品牌构建一眼记住的秩序。",
+    "stats": [
+      {
+        "num": 11,
+        "suffix": "+",
+        "label": "年品牌设计一线实战 (2015–2026)"
+      },
+      {
+        "num": 60,
+        "suffix": "+",
+        "label": "餐饮与消费品牌全案落地"
+      },
+      {
+        "num": 15,
+        "suffix": "P",
+        "label": "套深度归档全案案例与手册"
+      },
+      {
+        "num": 18,
+        "suffix": "组",
+        "label": "商业定制中文标准字形标本"
+      }
+    ],
+    "strip": [
+      {
+        "src": "assets/img/covers/l-dao-cheng.jpg",
+        "title": "稻成酸菜鱼",
+        "sub": "黑猫小白视觉重塑与街区识别"
+      },
+      {
+        "src": "assets/img/covers/l-kong-bei.jpg",
+        "title": "空杯计划",
+        "sub": "校园消费空间与街头红色招牌"
+      },
+      {
+        "src": "assets/img/covers/l-muse-cup.jpg",
+        "title": "灵感杯子 · Muse Cup",
+        "sub": "红白咖啡馆空间视觉情绪"
+      },
+      {
+        "src": "assets/img/covers/l-hera.jpg",
+        "title": "HERA 赫她",
+        "sub": "41 页完整空间与护肤视觉系统"
+      },
+      {
+        "src": "assets/img/covers/l-muman.jpg",
+        "title": "MUMAN MOMENT · 慕漫",
+        "sub": "法式橄榄绿咖啡烘焙街区立面"
+      },
+      {
+        "src": "assets/img/covers/l-gala.jpg",
+        "title": "Gála Yogurt",
+        "sub": "荧光粉绿高饱和潮玩酸奶全案"
+      }
+    ],
+    "bioParagraphs": [
+      "<strong>石强强 · SHI QIANGQIANG</strong>，造物设®（ZAOWU DESIGN）创始人及首席品牌视觉架构师。",
+      "过去十一年长期深耕餐饮连锁、新式茶饮烘焙、食品礼盒与实体零售领域。从赛道差异定位、定制中文字体、IP 角色绘本到千店级 VI 规范、包材刀版与实体门头施工跟进，始终坚持策略清晰与工艺克制并重。",
+      "除独立工作室项目委托外，亦开放面向成熟消费品牌、餐饮集团或一线设计团队的「品牌视觉总监 / 资深品牌设计师」全职岗位接洽。"
+    ],
+    "disciplines": [
+      {
+        "num": "01",
+        "title": "核心字标与字形建构",
+        "en": "Custom Typography",
+        "img": "assets/img/brands/long-mian-guan-type.jpg",
+        "desc": "以手绘书法骨骼、宋体变体或现代无衬线网格定制品牌专属字标，彻底规避商业字库撞脸风险，确保门头及吸管标签均锐利清晰。"
+      },
+      {
+        "num": "02",
+        "title": "实体门店导视工程",
+        "en": "Storefront & Signage",
+        "img": "assets/img/covers/p-dao-cheng.jpg",
+        "desc": "设计不止于屏幕亮色，我们在方案阶段即推演发光字厚边、烤漆金属板、亚克力灯箱与街道 30 米视距效果。"
+      },
+      {
+        "num": "03",
+        "title": "IP 角色与 3D 立体化",
+        "en": "IP & 3D Modeling",
+        "img": "assets/img/brands/ben-xiao-liu-3d.jpg",
+        "desc": "为品牌打造有性格与口头禅的吉祥物（如黑猫小白、Muman 蜗牛、笨小六），并延展至气模雕塑与潮玩周边。"
+      },
+      {
+        "num": "04",
+        "title": "包材刀版与印前跟色",
+        "en": "Packaging & Print",
+        "img": "assets/img/covers/p-gala.jpg",
+        "desc": "熟悉卡纸克重、覆膜触感、烫金与专色印刷流程，交付带刀版标尺与 PANTONE 色值的高清源文件，减少实体打样损耗。"
+      }
+    ],
+    "milestones": [
+      {
+        "year": "2025",
+        "title": "龙面馆 / 留芳茶社 / HERA 赫她",
+        "en": "Brand Architecture",
+        "img": "assets/img/covers/l-hera.jpg",
+        "desc": "独立主导港式私房面馆、泰州新中式早茶及 41 页科技美肤中心全案视觉，建立覆盖字体、瓷器、包装至空间导视的一体化体系。"
+      },
+      {
+        "year": "2024",
+        "title": "稻成酸菜鱼 / Gála Yogurt / 龙尊轩 / 椰知卿",
+        "en": "Rebrand & Packaging",
+        "img": "assets/img/covers/l-dao-cheng.jpg",
+        "desc": "完成稻成黑猫 IP 品牌重塑、Z 世代希腊酸奶 32 页全案包装、粤菜宋式极简识别与天然椰香礼盒开发。"
+      },
+      {
+        "year": "2023",
+        "title": "空杯计划 / 百老汇小镇 / 灵感杯子 / 牛小丫 / 美味美锅",
+        "en": "F&B & Spatial",
+        "img": "assets/img/covers/l-broadway.jpg",
+        "desc": "操盘校园快咖啡、城市戏剧综合体提案、潮艺咖啡品牌及潮汕牛肉火锅识别全案，覆盖 3D 大屏至单杯包装。"
+      },
+      {
+        "year": "2021",
+        "title": "兰香记 · 品牌视觉",
+        "en": "Dual Narrative Case",
+        "img": "assets/img/covers/l-lan-xiang-ji.jpg",
+        "desc": "探索同一面馆品牌在粗犷书法匠人与克制山水楼阁双维美学下的完整视觉落地。"
+      },
+      {
+        "year": "2015",
+        "title": "品牌视觉设计生涯启程",
+        "en": "60+ Projects Cumulative",
+        "img": "assets/img/covers/l-kong-bei.jpg",
+        "desc": "深耕上海餐饮、食品与新消费赛道十一年，持续聚焦品牌视觉战略、原创造字与实景落地全周期。"
+      }
+    ],
+    "joinCopy": "无论是品牌视觉全案咨询、IP 与包装开发，或是资深品牌视觉架构岗位接洽，欢迎直接联络开启对话。"
+  },
+  "services": {
+    "introStatement": "每一项视觉决策都有商业依据，每一次门店或货架露出都在累积资产。从策略构建到实体落地，石强强亲自全程把控。",
+    "capabilities": [
+      {
+        "num": "01",
+        "title": "Logo 与原创字形设计",
+        "en": "Brand Identity & Custom Type",
+        "img": "assets/img/brands/long-mian-guan-type.jpg",
+        "lead": "把品牌名直接铸成一眼记住的超级符号",
+        "desc": "从汉字间架结构推演到矢量网格制图，确保缩小至吸管封贴或放大至 12 米户外发光门头，皆拥有凌厉清晰的结构张力与商标可注册性。",
+        "tags": [
+          "主标志与中英文组合标",
+          "独家定制中文品牌标准字",
+          "辅助图形与印章纹样矩阵",
+          "标准制图与反白禁用规范"
+        ]
+      },
+      {
+        "num": "02",
+        "title": "CIS / VI 全案规范与手册",
+        "en": "Visual Identity System",
+        "img": "assets/img/brands/hera.jpg",
+        "lead": "覆盖多店扩张的零误差落地手册",
+        "desc": "建立标准色彩（PANTONE / CMYK / RGB）、版式网格、工服围裙、点单台卡及门店导视索引，大幅降低跨店执行与印厂沟通损耗。",
+        "tags": [
+          "色彩与版式网格规范",
+          "员工服饰 / 胸牌 / 会员卡",
+          "菜单画册与桌面点餐物料",
+          "可编辑矢量原始档交付"
+        ]
+      },
+      {
+        "num": "03",
+        "title": "IP 角色与手绘商业插画",
+        "en": "Mascot & Editorial Illustration",
+        "img": "assets/img/covers/l-dao-cheng.jpg",
+        "lead": "用原创角色与手绘情绪打破同质化货架",
+        "desc": "涵盖扁平化潮趣角色、国风手绘及 3D 立体延展建模（如稻成小白猫、笨小六、Muman 蜗牛），直接赋能包装贴纸、周边与店内打卡墙。",
+        "tags": [
+          "品牌吉祥物三视图设定",
+          "系列主题场景商业插画",
+          "3D 立体模型与门头气模",
+          "徽章、帆布袋与马克杯周边"
+        ]
+      },
+      {
+        "num": "04",
+        "title": "包装结构与礼盒开发",
+        "en": "Packaging & Gift Structure",
+        "img": "assets/img/covers/l-gala.jpg",
+        "lead": "让产品在货架与外带手中主动说话",
+        "desc": "结合纸张克重、刀版盒型结构与烫金击凸印艺经验，覆盖茶饮杯体、希腊酸奶礼袋、精品茶礼盒与外卖防洒打包系统。",
+        "tags": [
+          "刀版盒型结构优化",
+          "奶茶杯 / 咖啡杯全系视觉",
+          "伴手礼盒与特种纸工艺标注",
+          "实物打样与质感合成呈现"
+        ]
+      },
+      {
+        "num": "05",
+        "title": "门店招牌与空间导视系统",
+        "en": "Storefront & Wayfinding",
+        "img": "assets/img/covers/l-kong-bei.jpg",
+        "lead": "把平面识别精准放大到街道尺度",
+        "desc": "规划门头主招发光字材质、侧招灯箱、橱窗贴画、明档指示牌与等位打卡墙，确保品牌在繁杂商圈中 30 米外依然抓眼。",
+        "tags": [
+          "门头主招与灯箱尺寸推演",
+          "空间墙绘与品牌 Slogan 排版",
+          "楼层分区导视牌与动线指引",
+          "工艺材质与灯光色温建议"
+        ]
+      },
+      {
+        "num": "06",
+        "title": "完稿印前监修与长期设计顾问",
+        "en": "Production & Partnership",
+        "img": "assets/img/covers/l-hera.jpg",
+        "lead": "不止于好看的提案，更负责到底的落地伴跑",
+        "desc": "直接对接印厂跟色打样、节令新品主视觉更新与品牌升级重塑；同时开放企业资深品牌视觉负责人全职合作。",
+        "tags": [
+          "印厂专色打样与色差校对",
+          "年度新品上新与活动主视觉",
+          "现有品牌重塑诊断与升级",
+          "资深视觉总监 / 负责人岗位对接"
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "num": "01",
+        "title": "需求诊断",
+        "en": "Discovery",
+        "desc": "梳理品牌阶段、目标客群与渠道规划，明确核心发力优先级。"
+      },
+      {
+        "num": "02",
+        "title": "范围报价",
+        "en": "Scoping",
+        "desc": "按标志字标、VI、包装或门店导视拆分模块，提供透明排期报价。"
+      },
+      {
+        "num": "03",
+        "title": "策略对齐",
+        "en": "Alignment",
+        "desc": "深入对齐商业卖点、街景尺度测试基准与风格边界，锁定创作共识。"
+      },
+      {
+        "num": "04",
+        "title": "方向提案",
+        "en": "Direction",
+        "desc": "呈现主标志、专属字形性格与实景上墙 / 杯身效果模拟。"
+      },
+      {
+        "num": "05",
+        "title": "系统延展",
+        "en": "Expansion",
+        "desc": "推进包装刀版、IP 插画、导视标牌与周边物料的逐项细致校对。"
+      },
+      {
+        "num": "06",
+        "title": "印前监修",
+        "en": "Delivery",
+        "desc": "移交全套可编辑原始档与专色色卡 norm，协同印厂打样校色。"
+      }
+    ]
+  },
+  "faq": {
+    "introStatement": "开始合作或面试接洽前最常被确认的交付周期、源文件归属、包装印刷落地与全职对接方式。",
+    "lead": "透明的排期、交付清单与产权归属机制，让商业团队从第一天起就能看清每一步的落地确定性。",
+    "items": [
+      {
+        "num": "01",
+        "q": "全案品牌设计、字标与 VI 手册大致周期是多久？",
+        "en": "Timeline & Cadence",
+        "a": "单项 Logo 与基础标准字提案约 7 个工作日出初稿；完整餐饮或茶饮全案（含标志、VI 规范、包装延展及门店导视）通常在 3–5 周内分阶段完成交付。"
+      },
+      {
+        "num": "02",
+        "q": "已有成熟品牌，能否只委托包装升级、字体重塑或 IP 绘本？",
+        "en": "Modular Scope",
+        "a": "完全可以。例如「龙面馆」字体与器皿重塑、「空杯计划」单项包材延展，我们都会先保留已有资产中的正面基因，再用高性价比的视觉切口放大识别度。"
+      },
+      {
+        "num": "03",
+        "q": "结案后是否移交全部可编辑源文件与版权？",
+        "en": "Source Files & IP Rights",
+        "a": "结案后统一移交 AI / CDR / PDF / PNG 全格式高清源文件、标准制图网格与印刷色卡规范。标志核心字体与图形均为手工原创构建，确保客户可安全注册商标。"
+      },
+      {
+        "num": "04",
+        "q": "字体、招牌与包装印厂制作能否协同跟进？",
+        "en": "Production Supervision",
+        "a": "可协助提供标准制作标注图、发光字工艺建议、纸张克重与特种印艺标注，并配合客户印厂或施工方核对打样色差，避免“效果图好看但实物翻车”。"
+      },
+      {
+        "num": "05",
+        "q": "设计师本人是否支持企业资深视觉岗位全职邀约？",
+        "en": "Full-time Availability",
+        "a": "支持。除工作室项目委托外，石强强也欢迎餐饮集团、新消费品牌或一线设计机构针对「品牌视觉总监 / 资深品牌设计师 / 资深平面设计」岗位接洽沟通。"
+      },
+      {
+        "num": "06",
+        "q": "项目立项前需要准备哪些资料？",
+        "en": "Getting Started",
+        "a": "您只需简单说明品牌当前阶段（新创品牌 / 连锁升级）、目标客群与门店形态、计划落地时间以及偏好的案例参考，我们即可在 24 小时内给出模块划分与透明排期建议。"
+      }
+    ]
+  },
+  "contact": {
+    "lead": "专注餐饮与新消费品牌全案设计、定制标准字形、IP 角色与门店空间导视系统；同时开放资深品牌视觉负责人全职接洽。",
+    "location": "上海市 · Shanghai",
+    "hours": "GMT+8 09:00–19:00",
+    "phoneDisplay": "176 2141 9257",
+    "phoneRaw": "17621419257",
+    "wechat": "sqq403766527",
+    "email": "shiqiangqiang96@163.com"
+  }
+}
