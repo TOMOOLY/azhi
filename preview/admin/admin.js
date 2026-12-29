@@ -1436,15 +1436,13 @@
           addUserForm +
         '</div>' +
         '<div class="card">' +
-          '<details class="adm-adv">' +
-            '<summary><span>可选扩展：同步到 GitHub Pages 静态仓库（默认无需配置）</span><span style="font-size:12px;color:var(--mute);">展开 ▾</span></summary>' +
-            '<p style="font-size:12px;color:var(--mute);margin-bottom:12px;">纯本地原型本身已可完整编辑与保存展示。如果你某天希望把这版本地改动同步发布到自己的 GitHub Pages 线上仓库，可按需配置 Token 后点一键发布。</p>' +
-            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-              '<a class="btn btn--sm" href="' + QUICK_TOKEN_URL + '" target="_blank" rel="noopener">去 GitHub 生成 Token ↗</a>' +
-              '<button type="button" class="btn btn--sm" id="btnOpenGhCfg">配置仓库 Token</button>' +
-              '<button type="button" class="btn btn--sm btn--primary" id="btnOptGhPush">推送当前数据到 GitHub</button>' +
-            '</div>' +
-          '</details>' +
+          '<div class="card-h"><span>方式 A：正式发布上线（同步推至 GitHub Pages 全网生效）</span><span class="role-pill ' + (state.gh.token ? 'role-pill--owner' : '') + '">' + (state.gh.token ? 'Token 已配置' : '首次需配 Token') + '</span></div>' +
+          '<p style="font-size:13px;color:var(--mute);margin:0 0 14px;line-height:1.7;">平时先在本地放心改版、点「保存并生效」检查预览；改满意后，把当前版本推到 GitHub 仓库 <code style="color:var(--fg);">' + esc(state.gh.owner + '/' + state.gh.repo + '@' + state.gh.branch) + '</code>，约 20 秒全网所有人打开看到的就会同步更新。</p>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+            '<a class="btn btn--sm" href="' + QUICK_TOKEN_URL + '" target="_blank" rel="noopener">1. 去 GitHub 一键生成 Token ↗</a>' +
+            '<button type="button" class="btn btn--sm" id="btnOpenGhCfg">2. 填写 / 测试 Token</button>' +
+            '<button type="button" class="btn btn--sm btn--primary" id="btnOptGhPush">3. 一键推上线（全网生效）</button>' +
+          '</div>' +
         '</div>';
 
       if (isOwner) {
@@ -1640,7 +1638,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     MODALS: Base + Optional GitHub Settings & Direct Push
+     MODALS: Base + Workflow A GitHub Pages Sync
      ------------------------------------------------------------------------ */
   var modalBg = document.getElementById('modalBg');
   var modalBox = document.getElementById('modalBox');
@@ -1676,21 +1674,22 @@
       });
   }
 
-  function openSettingsModal() {
+  function openSettingsModal(afterSave) {
     var g = state.gh;
     openModal(
-      '<div class="card-h"><span>可选：GitHub 仓库同步配置</span><button type="button" class="btn btn--sm" id="mClose">关闭</button></div>' +
+      '<div class="card-h"><span>GitHub 仓库同步配置（方式 A）</span><button type="button" class="btn btn--sm" id="mClose">关闭</button></div>' +
+      '<p style="font-size:12px;color:var(--mute);margin-bottom:12px;">若还没有 Token，可点 <a href="' + QUICK_TOKEN_URL + '" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;">这里直达 GitHub 生成页面 ↗</a>（已预选 <code>repo</code> 权限，点页面底部 Generate token 复制后粘贴到下方）。</p>' +
       '<div class="grid-3">' +
         '<div class="fg"><label>Owner</label><input class="inp" id="ghOwner" value="' + esc(g.owner) + '" /></div>' +
         '<div class="fg"><label>Repo</label><input class="inp" id="ghRepo" value="' + esc(g.repo) + '" /></div>' +
         '<div class="fg"><label>Branch</label><input class="inp" id="ghBranch" value="' + esc(g.branch) + '" /></div>' +
       '</div>' +
-      '<div class="fg"><label>GitHub Token <span>仅存本地浏览器</span></label><input type="password" class="inp" id="ghToken" value="' + esc(g.token) + '" placeholder="ghp_... 或 github_pat_..." /></div>' +
-      '<div class="fg"><label class="chk"><input type="checkbox" id="ghRem"' + (g.remember ? ' checked' : '') + ' />记住配置</label></div>' +
+      '<div class="fg"><label>GitHub Token <span>仅存当前设备浏览器</span></label><input type="password" class="inp" id="ghToken" value="' + esc(g.token) + '" placeholder="ghp_... 或 github_pat_..." /></div>' +
+      '<div class="fg"><label class="chk"><input type="checkbox" id="ghRem"' + (g.remember ? ' checked' : '') + ' />在此设备上记住 Token</label></div>' +
       '<div id="ghTestMsg" style="font-size:12px;color:var(--mute);min-height:20px;margin-bottom:12px;"></div>' +
-      '<div style="display:flex;justify-content:space-between;gap:10px;">' +
+      '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
         '<button type="button" class="btn" id="btnTestGh">测试仓库写权限</button>' +
-        '<button type="button" class="btn btn--primary" id="btnSaveGh">保存设置</button>' +
+        '<button type="button" class="btn btn--primary" id="btnSaveGh">' + (typeof afterSave === 'function' ? '保存并继续同步上线' : '保存设置') + '</button>' +
       '</div>',
       function (box) {
         box.querySelector('#mClose').addEventListener('click', closeModal);
@@ -1704,20 +1703,24 @@
           };
         }
         box.querySelector('#btnSaveGh').addEventListener('click', function () {
-          saveGhConfig(collect());
+          var cfg = collect();
+          saveGhConfig(cfg);
           closeModal();
+          if (state.activeTab === 'system') renderSystemPane();
           toast('GitHub 同步设置已保存');
+          if (typeof afterSave === 'function' && cfg.token) afterSave();
         });
         box.querySelector('#btnTestGh').addEventListener('click', function () {
           var cfg = collect();
           var msgEl = box.querySelector('#ghTestMsg');
           if (!cfg.token) { msgEl.style.color = '#ef4444'; msgEl.textContent = '请先粘贴 Token'; return; }
+          msgEl.style.color = 'var(--mute)';
           msgEl.textContent = '正在校验...';
           ghFetch(cfg, '/repos/' + cfg.owner + '/' + cfg.repo)
             .then(function (info) {
               var canPush = info.permissions && info.permissions.push;
               msgEl.style.color = canPush ? '#10b981' : '#f59e0b';
-              msgEl.textContent = canPush ? ('✅ 已连接 ' + info.full_name) : '⚠ 缺少写入权限';
+              msgEl.textContent = canPush ? ('✅ 已连接 ' + info.full_name + '（具备推送权限）') : '⚠ 缺少写入权限';
             })
             .catch(function (err) { msgEl.style.color = '#ef4444'; msgEl.textContent = '❌ ' + err.message; });
         });
@@ -1726,39 +1729,77 @@
   }
 
   function openPublishModal() {
-    if (!state.gh.token) { toast('请先配置可选 GitHub Token'); openSettingsModal(); return; }
+    if (!state.data) return;
+    if (!state.gh.token) {
+      toast('首次同步上线前，请先填写一次 GitHub Token');
+      openSettingsModal(openPublishModal);
+      return;
+    }
     pruneUnusedBlobs();
     var uploadKeys = Object.keys(state.blobs);
+    var totalHtmlCount = state.data.works.length + 6;
     openModal(
-      '<div class="card-h"><span>同步到 GitHub Pages</span><button type="button" class="btn btn--sm" id="mClose">关闭</button></div>' +
-      '<div class="fg"><label>Commit Message</label><input class="inp" id="pubMsg" value="cms: 同步作品集内容" /></div>' +
-      '<div class="log-box" id="pubLog">等待确认...</div>' +
-      '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;"><button type="button" class="btn btn--primary" id="btnDoPublish">确认推送</button></div>',
+      '<div class="card-h"><span>方式 A：同步推送到 GitHub Pages（全网生效）</span><button type="button" class="btn btn--sm" id="mClose">关闭</button></div>' +
+      '<p style="font-size:12px;color:var(--mute);margin-bottom:12px;">将把当前本地版本（<code>studio.json</code>、' + uploadKeys.length + ' 张新图片及全部 ' + totalHtmlCount + ' 个静态页面）一次性推送到 <strong>' + esc(state.gh.owner + '/' + state.gh.repo + '@' + state.gh.branch) + '</strong>。推送完成后，陌生人打开线上网址也将看到最新版。</p>' +
+      '<div class="fg"><label>更新说明 Commit Message</label><input class="inp" id="pubMsg" value="cms: 同步作品集内容与版面" /></div>' +
+      '<div class="log-box" id="pubLog">准备就绪，点右下角按钮开始同步上线...</div>' +
+      '<div style="display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap;">' +
+        '<button type="button" class="btn btn--sm" id="btnSwitchToken">更换 Token / 仓库</button>' +
+        '<button type="button" class="btn btn--primary" id="btnDoPublish">确认推送上线</button>' +
+      '</div>',
       function (box) {
         box.querySelector('#mClose').addEventListener('click', closeModal);
+        box.querySelector('#btnSwitchToken').addEventListener('click', function () {
+          openSettingsModal(openPublishModal);
+        });
         var logEl = box.querySelector('#pubLog');
         var btn = box.querySelector('#btnDoPublish');
         function log(line) { logEl.textContent += '\n' + line; logEl.scrollTop = logEl.scrollHeight; }
 
         btn.addEventListener('click', function () {
           btn.disabled = true;
-          logEl.textContent = '[1/3] 正在读取远端分支...';
+          logEl.textContent = '[1/4] 正在生成页面并读取远端分支...';
+
+          var now = new Date();
+          state.data.version = now.getFullYear() +
+            String(now.getMonth() + 1).padStart(2, '0') +
+            String(now.getDate()).padStart(2, '0') + '-' +
+            String(now.getHours()).padStart(2, '0') +
+            String(now.getMinutes()).padStart(2, '0');
+
           var cfg = state.gh;
           var basePrefix = '/repos/' + cfg.owner + '/' + cfg.repo;
-          var commitMsg = box.querySelector('#pubMsg').value.trim() || 'cms: update preview';
+          var commitMsg = box.querySelector('#pubMsg').value.trim() || 'cms: update preview portfolio';
+          var studioJsonStr = JSON.stringify(state.data, null, 2);
           var htmlFiles = window.ZWBuilder.buildFullFiles(state.data);
           var treeEntries = [
-            { path: 'preview/data/studio.json', mode: '100644', type: 'blob', content: JSON.stringify(state.data, null, 2) }
+            { path: 'preview/data/studio.json', mode: '100644', type: 'blob', content: studioJsonStr },
+            { path: 'preview/data/studio.seed.json', mode: '100644', type: 'blob', content: studioJsonStr }
           ];
           Object.keys(htmlFiles).forEach(function (rp) {
             treeEntries.push({ path: 'preview/' + rp, mode: '100644', type: 'blob', content: htmlFiles[rp] });
           });
 
+          // Archive snapshot locally first so nothing can be lost
+          var snapshotPromise = (!IS_LOCAL_SERVER && window.ZWLocalDB)
+            ? window.ZWLocalDB.saveWorkspace(state.data, state.blobs, {
+                author: state.user ? state.user.username : 'admin',
+                committed: true,
+                snapshotNote: '同步上线前归档 (' + state.data.version + ')'
+              })
+            : Promise.resolve();
+
           var headSha = '', baseTreeSha = '';
-          ghFetch(cfg, basePrefix + '/git/ref/heads/' + encodeURIComponent(cfg.branch))
+          snapshotPromise
+            .then(function () { return ghFetch(cfg, basePrefix + '/git/ref/heads/' + encodeURIComponent(cfg.branch)); })
             .then(function (ref) { headSha = ref.object.sha; return ghFetch(cfg, basePrefix + '/git/commits/' + headSha); })
             .then(function (commit) {
               baseTreeSha = commit.tree.sha;
+              if (!uploadKeys.length) {
+                log('[2/4] 无需上传新图片，打包 ' + treeEntries.length + ' 项页面与配置...');
+                return treeEntries;
+              }
+              log('[2/4] 正在上传 ' + uploadKeys.length + ' 张本地图片...');
               var chain = Promise.resolve();
               uploadKeys.forEach(function (k, idx) {
                 chain = chain.then(function () {
@@ -1767,14 +1808,14 @@
                     method: 'POST', body: JSON.stringify({ content: b64, encoding: 'base64' })
                   }).then(function (b) {
                     treeEntries.push({ path: 'preview/' + k, mode: '100644', type: 'blob', sha: b.sha });
-                    log('上传图片 ' + (idx + 1) + '/' + uploadKeys.length);
+                    log('  图片上传 ' + (idx + 1) + ' / ' + uploadKeys.length + ' (' + k.split('/').pop() + ')');
                   });
                 });
               });
               return chain.then(function () { return treeEntries; });
             })
             .then(function (entries) {
-              log('[2/3] 提交 Tree & Commit...');
+              log('[3/4] 正在写入 Git Tree 与 Commit...');
               return ghFetch(cfg, basePrefix + '/git/trees', {
                 method: 'POST', body: JSON.stringify({ base_tree: baseTreeSha, tree: entries })
               });
@@ -1790,10 +1831,50 @@
               }).then(function () { return nc.sha; });
             })
             .then(function (sha) {
-              log('[3/3] 🎉 已推送 ' + sha.slice(0, 7) + '，GitHub Pages 将在 30 秒内完成构建。');
-              btn.textContent = '推送成功 ✓';
+              log('✅ 已推送提交 ' + sha.slice(0, 7) + ' 至 ' + cfg.branch);
+              log('[4/4] 正在等待 GitHub Pages 构建生效（约 15–30 秒）...');
+
+              function finishSyncState() {
+                state.blobs = {};
+                state.savedHash = computeHash(state.data, {});
+                var clearP = (!IS_LOCAL_SERVER && window.ZWLocalDB) ? window.ZWLocalDB.clearWorkspace() : Promise.resolve();
+                clearP.then(function () {
+                  updateStatusBadge();
+                  updateCounts();
+                  if (state.activeTab === 'system') renderSystemPane();
+                });
+              }
+
+              var tries = 0;
+              function pollPages() {
+                tries++;
+                setTimeout(function () {
+                  ghFetch(cfg, basePrefix + '/pages/builds/latest').then(function (b) {
+                    if (b.commit === sha && b.status === 'built') {
+                      log('🎉 GitHub Pages 已构建生效！全网所有人打开看到的都已是最新版。');
+                      btn.textContent = '全网同步完成 ✓';
+                      finishSyncState();
+                    } else if (b.commit === sha && b.status === 'errored') {
+                      log('⚠ Pages 构建提示错误，请去 GitHub Actions 查看。');
+                      btn.disabled = false;
+                    } else if (tries < 14) {
+                      log('  状态: ' + (b.status || 'building') + '...');
+                      pollPages();
+                    } else {
+                      log('⏳ 仓库提交已完成，GitHub Pages 将在 1 分钟内自动完成同步。');
+                      btn.textContent = '推送成功 ✓';
+                      finishSyncState();
+                    }
+                  }).catch(function () {
+                    log('✅ 已完成仓库推送！请稍候 30 秒刷新线上站点。');
+                    btn.textContent = '推送成功 ✓';
+                    finishSyncState();
+                  });
+                }, 3500);
+              }
+              pollPages();
             })
-            .catch(function (err) { log('❌ ' + err.message); btn.disabled = false; });
+            .catch(function (err) { log('❌ 同步中止：' + err.message); btn.disabled = false; });
         });
       }
     );
@@ -1810,6 +1891,7 @@
     saveAndApply();
   });
 
+  document.getElementById('btnPublishOnline').addEventListener('click', openPublishModal);
   document.getElementById('btnSnapshots').addEventListener('click', openSnapshotsModal);
   document.getElementById('btnExportJson').addEventListener('click', openExportModal);
 
