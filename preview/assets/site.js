@@ -13,12 +13,16 @@
   var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   /* ------------------------------------------------------------------------
-     Optional Live Draft Hydration (?draft=1 reads localStorage zw_admin_draft)
+     Local Prototype & Draft Hydration (IndexedDB ZWLocalDB + ?draft=1)
+     Runs automatically whenever local edits exist (unless ?live=1 is set).
      ------------------------------------------------------------------------ */
   var DECKS = null;
   var params = null;
   try { params = new URLSearchParams(window.location.search); } catch (e) {}
   var isDraftMode = !!(params && params.get('draft') === '1');
+  var forceLive = !!(params && params.get('live') === '1');
+  var hasLocalActive = !!(window.ZWLocalDB && window.ZWLocalDB.hasActiveFlag());
+  var shouldHydrate = !forceLive && (isDraftMode || hasLocalActive) && !!window.ZWBuilder;
 
   function detectPageType() {
     var p = window.location.pathname.replace(/\/+$/, '');
@@ -32,73 +36,81 @@
     return { type: 'home' };
   }
 
-  if (isDraftMode && window.ZWBuilder) {
-    try {
-      var rawDraft = localStorage.getItem('zw_admin_draft');
-      if (rawDraft) {
-        var parsed = JSON.parse(rawDraft);
-        var data = parsed && parsed.data ? parsed.data : parsed;
-        var blobs = (parsed && parsed.blobs) || {};
-        if (data && data.works) {
-          var page = detectPageType();
-          var mainEl = document.getElementById('main');
-          var ftEl = document.querySelector('footer.ft');
+  function applyHydratedState(data, blobs) {
+    if (!data || !Array.isArray(data.works) || !data.works.length) return false;
+    var routeMode = isDraftMode ? 'draft' : 'local';
+    var page = detectPageType();
+    var mainEl = document.getElementById('main');
+    var ftEl = document.querySelector('footer.ft');
 
-          if (mainEl) {
-            if (page.type === 'home') {
-              mainEl.innerHTML = window.ZWBuilder.renderHomeMain(data, blobs, true);
-              document.title = '[草稿预览] ' + data.home.title;
-            } else if (page.type === 'works') {
-              mainEl.innerHTML = window.ZWBuilder.renderWorksMain(data, blobs, true);
-              document.title = '[草稿预览] ' + data.worksPage.title;
-            } else if (page.type === 'about') {
-              mainEl.innerHTML = window.ZWBuilder.renderAboutMain(data, blobs, true);
-              document.title = '[草稿预览] About · ' + data.studio.siteTitleSuffix;
-            } else if (page.type === 'services') {
-              mainEl.innerHTML = window.ZWBuilder.renderServicesMain(data, blobs, true);
-              document.title = '[草稿预览] Services · ' + data.studio.siteTitleSuffix;
-            } else if (page.type === 'faq') {
-              mainEl.innerHTML = window.ZWBuilder.renderFaqMain(data, true);
-              document.title = '[草稿预览] FAQ · ' + data.studio.siteTitleSuffix;
-            } else if (page.type === 'case') {
-              var idx = -1;
-              for (var wi = 0; wi < data.works.length; wi++) {
-                if (data.works[wi].slug === page.slug) { idx = wi; break; }
-              }
-              if (idx === -1) idx = 0;
-              var w = data.works[idx];
-              var prevW = data.works[(idx - 1 + data.works.length) % data.works.length];
-              var nextW = data.works[(idx + 1) % data.works.length];
-              var moreList = [
-                data.works[(idx + 1) % data.works.length],
-                data.works[(idx + 2) % data.works.length],
-                data.works[(idx + 3) % data.works.length]
-              ];
-              mainEl.innerHTML = window.ZWBuilder.renderCaseMain(data, w, prevW, nextW, moreList, blobs, true);
-              document.title = '[草稿预览] ' + w.name + ' · ' + data.studio.siteTitleSuffix;
-            }
-          }
-          if (ftEl) {
-            ftEl.innerHTML = window.ZWBuilder.footerInnerHtml(data, ROOT, true);
-          }
-          document.querySelectorAll('.hd a[href], .menu a[href]').forEach(function (a) {
-            var h = a.getAttribute('href');
-            if (h && h.indexOf('../job.html') === -1 && h.indexOf('?draft=1') === -1 && /\.html($|#)/i.test(h)) {
-              a.setAttribute('href', h.replace(/\.html(#|$)/, '.html?draft=1$1'));
-            }
-          });
-          DECKS = window.ZWBuilder.buildDecks(data, ROOT, blobs);
-          docEl.classList.remove('first', 'pt-in', 'pt-out');
-
-          var draftBanner = document.createElement('div');
-          draftBanner.style.cssText = 'position:fixed;right:24px;top:92px;z-index:450;display:flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;background:rgba(255,66,0,.94);color:#fff;font-size:12px;font-weight:600;letter-spacing:.03em;box-shadow:0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(8px);';
-          draftBanner.innerHTML = '<span>本地草稿预览 · 未发布上线</span><a href="' + ROOT + 'admin/index.html" style="padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.35);color:#fff;">返回后台</a>';
-          document.body.appendChild(draftBanner);
+    if (mainEl) {
+      if (page.type === 'home') {
+        mainEl.innerHTML = window.ZWBuilder.renderHomeMain(data, blobs, routeMode);
+        document.title = (isDraftMode ? '[本地预览] ' : '') + data.home.title;
+      } else if (page.type === 'works') {
+        mainEl.innerHTML = window.ZWBuilder.renderWorksMain(data, blobs, routeMode);
+        document.title = (isDraftMode ? '[本地预览] ' : '') + data.worksPage.title;
+      } else if (page.type === 'about') {
+        mainEl.innerHTML = window.ZWBuilder.renderAboutMain(data, blobs, routeMode);
+        document.title = (isDraftMode ? '[本地预览] ' : '') + 'About · ' + data.studio.siteTitleSuffix;
+      } else if (page.type === 'services') {
+        mainEl.innerHTML = window.ZWBuilder.renderServicesMain(data, blobs, routeMode);
+        document.title = (isDraftMode ? '[本地预览] ' : '') + 'Services · ' + data.studio.siteTitleSuffix;
+      } else if (page.type === 'faq') {
+        mainEl.innerHTML = window.ZWBuilder.renderFaqMain(data, routeMode);
+        document.title = (isDraftMode ? '[本地预览] ' : '') + 'FAQ · ' + data.studio.siteTitleSuffix;
+      } else if (page.type === 'case') {
+        var idx = -1;
+        for (var wi = 0; wi < data.works.length; wi++) {
+          if (data.works[wi].slug === page.slug) { idx = wi; break; }
         }
+        if (idx === -1) idx = 0;
+        var w = data.works[idx];
+        var prevW = data.works[(idx - 1 + data.works.length) % data.works.length];
+        var nextW = data.works[(idx + 1) % data.works.length];
+        var moreList = [
+          data.works[(idx + 1) % data.works.length],
+          data.works[(idx + 2) % data.works.length],
+          data.works[(idx + 3) % data.works.length]
+        ];
+        mainEl.innerHTML = window.ZWBuilder.renderCaseMain(data, w, prevW, nextW, moreList, blobs, routeMode);
+        document.title = (isDraftMode ? '[本地预览] ' : '') + w.name + ' · ' + data.studio.siteTitleSuffix;
       }
-    } catch (err) {
-      if (window.console) console.warn('Draft hydration skipped:', err);
     }
+    if (ftEl) {
+      ftEl.innerHTML = window.ZWBuilder.footerInnerHtml(data, ROOT, routeMode);
+    }
+    if (isDraftMode) {
+      document.querySelectorAll('.hd a[href], .menu a[href]').forEach(function (a) {
+        var h = a.getAttribute('href');
+        if (h && h.indexOf('../job.html') === -1 && h.indexOf('?draft=1') === -1 && /\.html($|#)/i.test(h)) {
+          a.setAttribute('href', h.replace(/\.html(#|$)/, '.html?draft=1$1'));
+        }
+      });
+    }
+    DECKS = window.ZWBuilder.buildDecks(data, ROOT, blobs || null);
+    docEl.classList.remove('first', 'pt-in', 'pt-out');
+
+    var hidePill = false;
+    try { hidePill = sessionStorage.getItem('zw_hide_local_pill') === '1'; } catch (e) {}
+    if (!hidePill && !document.getElementById('zwLocalPill')) {
+      var localBanner = document.createElement('div');
+      localBanner.id = 'zwLocalPill';
+      localBanner.style.cssText = 'position:fixed;right:24px;top:92px;z-index:450;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(16,16,16,.88);border:1px solid rgba(255,66,0,.55);color:#fff;font-size:12px;font-weight:500;letter-spacing:.02em;box-shadow:0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(10px);';
+      localBanner.innerHTML = '<span style="width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block;"></span>' +
+        '<span>本地原型修改已同步</span>' +
+        '<a href="' + ROOT + 'admin/index.html" style="padding:2px 9px;border-radius:999px;background:#ff4200;color:#fff;font-weight:600;">返回后台</a>' +
+        '<button type="button" id="zwClosePill" aria-label="隐藏提示" style="padding:0 4px;color:rgba(255,255,255,.6);font-size:14px;line-height:1;">×</button>';
+      document.body.appendChild(localBanner);
+      var closePillBtn = document.getElementById('zwClosePill');
+      if (closePillBtn) {
+        closePillBtn.addEventListener('click', function () {
+          localBanner.remove();
+          try { sessionStorage.setItem('zw_hide_local_pill', '1'); } catch (e) {}
+        });
+      }
+    }
+    return true;
   }
 
   /* ------------------------------------------------------------------------
@@ -119,10 +131,53 @@
       .catch(function () { return DECKS || {}; });
     return decksPromise;
   }
-  if (!DECKS && window.fetch) {
-    loadDecks();
+
+  var uiBooted = false;
+  function safeBoot() {
+    if (uiBooted) return;
+    uiBooted = true;
+    var hydStyle = document.getElementById('zw-hyd-style');
+    if (hydStyle && hydStyle.parentNode) hydStyle.parentNode.removeChild(hydStyle);
+    if (!DECKS && window.fetch) loadDecks();
+    bootInteractiveUI();
   }
 
+  if (shouldHydrate) {
+    var s = document.createElement('style');
+    s.id = 'zw-hyd-style';
+    s.textContent = '#main,footer.ft{opacity:0}';
+    document.head.appendChild(s);
+
+    var safetyTimer = setTimeout(safeBoot, 1200);
+    if (window.ZWLocalDB) {
+      window.ZWLocalDB.loadWorkspace()
+        .then(function (ws) {
+          clearTimeout(safetyTimer);
+          if (ws && ws.active && ws.data) {
+            applyHydratedState(ws.data, ws.blobs || {});
+          }
+          safeBoot();
+        })
+        .catch(function () {
+          clearTimeout(safetyTimer);
+          safeBoot();
+        });
+    } else {
+      try {
+        var rawDraft = localStorage.getItem('zw_admin_draft');
+        if (rawDraft) {
+          var parsed = JSON.parse(rawDraft);
+          applyHydratedState(parsed && parsed.data ? parsed.data : parsed, (parsed && parsed.blobs) || {});
+        }
+      } catch (err) {}
+      clearTimeout(safetyTimer);
+      safeBoot();
+    }
+  } else {
+    safeBoot();
+  }
+
+  function bootInteractiveUI() {
   /* ------------------------------------------------------------------------
      Preloader & Page Curtain
      ------------------------------------------------------------------------ */
@@ -773,6 +828,10 @@
     if ('ResizeObserver' in window) {
       new ResizeObserver(sizeHS).observe(hsTrack);
     }
+    hsItems.forEach(function (btn) {
+      var im = btn.querySelector('img');
+      if (im && !im.complete) im.addEventListener('load', sizeHS);
+    });
     sizeHS();
   }
 
@@ -1122,4 +1181,5 @@
     var title = trig.getAttribute('data-zoom-title') || document.title;
     openLightbox(title, slides[start].caption, slides, start, trig.querySelector('img'));
   });
+  }
 })();

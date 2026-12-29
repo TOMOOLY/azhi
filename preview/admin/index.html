@@ -4,14 +4,62 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>ZAOWU STUDIO CMS · 造物设作品集后台管理</title>
+  <title>ZAOWU STUDIO CMS · 造物设本地原型管理后台</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Roboto+Serif:opsz,wght@8..144,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="admin.css?v=20261226-cms2" />
+  <link rel="stylesheet" href="admin.css?v=20261229-local1" />
 </head>
 <body>
+  <!-- Local Prototype Login Screen -->
+  <div class="auth-screen" id="authScreen" aria-modal="true" role="dialog">
+    <div class="auth-card">
+      <div class="auth-head">
+        <div class="auth-logo">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M6.5 8h11l-11 8h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <strong>ZAOWU DESIGN · 本地后台</strong>
+            <span id="authModeTag">浏览器本地数据库原型（免外部账号 · 立改立现）</span>
+          </div>
+        </div>
+        <h1>登录工作室内容管理系统</h1>
+        <p>所有文字、案例章节、作品排序与图片上传均保存在本地，无需 GitHub Token 或云服务即可完整试用。</p>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <div class="fg">
+          <label for="loginUser">账号</label>
+          <input class="inp" id="loginUser" name="username" autocomplete="username" value="admin" placeholder="输入 admin 或 designer" required />
+        </div>
+        <div class="fg">
+          <label for="loginPass">密码</label>
+          <input class="inp" id="loginPass" name="password" type="password" autocomplete="current-password" value="zaowu2026" placeholder="默认密码：zaowu2026" required />
+        </div>
+        <div class="auth-err" id="loginErr"></div>
+        <button type="submit" class="btn btn--primary auth-submit" id="btnLoginSubmit">登录进入工作台</button>
+      </form>
+
+      <div class="auth-presets">
+        <div class="auth-presets-hd">演示快捷通道（可免输入直接进入）</div>
+        <div class="auth-presets-grid">
+          <button type="button" class="btn" id="btnQuickOwner">
+            <span>一键登录主理人</span>
+            <small>admin / zaowu2026</small>
+          </button>
+          <button type="button" class="btn" id="btnQuickEditor">
+            <span>一键登录设计师</span>
+            <small>designer / design2026</small>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Bar -->
   <header class="adm-top">
     <div class="adm-brand">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -19,20 +67,20 @@
         <path d="M6.5 8h11l-11 8h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="round"/>
       </svg>
       <div>
-        <strong>ZAOWU · 作品集后台</strong>
-        <span>纯静态零成本直推 GitHub Pages</span>
+        <strong>ZAOWU · 本地原型后台</strong>
+        <span id="engineSub">IndexedDB 本地持久化数据库</span>
       </div>
       <div class="adm-status" id="draftStatus"><i></i><span>加载中...</span></div>
     </div>
 
     <div class="adm-actions">
-      <a class="btn btn--sm" href="../index.html" target="_blank" rel="noopener">查看线上站 ↗</a>
-      <button type="button" class="btn" id="btnPreviewDraft">实时预览草稿 ↗</button>
-      <button type="button" class="btn" id="btnExportJson">导出 JSON</button>
-      <button type="button" class="btn" id="btnImportJson">导入 JSON</button><input type="file" id="inpImportJson" class="vh-file" accept=".json,application/json" />
-      <button type="button" class="btn" id="btnResetDraft">还原线上版</button>
-      <button type="button" class="btn" id="btnOpenSettings">GitHub 设置</button>
-      <button type="button" class="btn btn--primary" id="btnPublishModal">保存并发布上线</button>
+      <a class="btn btn--sm" id="btnViewSite" href="../index.html" target="_blank" rel="noopener">查看本地站 ↗</a>
+      <button type="button" class="btn btn--sm" id="btnSnapshots">版本历史</button>
+      <button type="button" class="btn btn--sm" id="btnExportJson">导出备份</button>
+      <button type="button" class="btn btn--sm" id="btnImportJson">导入备份</button><input type="file" id="inpImportJson" class="vh-file" accept=".json,application/json" />
+      <button type="button" class="btn btn--sm" id="btnResetDraft">还原默认版</button>
+      <div class="user-chip" id="userChip"></div>
+      <button type="button" class="btn btn--primary" id="btnSaveApply">保存并生效</button>
     </div>
   </header>
 
@@ -44,7 +92,7 @@
       <button type="button" class="adm-tab" data-tab="specs"><span>字形 &amp; 标志库</span><small id="cntSpecs">18+16</small></button>
       <div class="adm-nav-k">Studio</div>
       <button type="button" class="adm-tab" data-tab="pages"><span>关于 / 服务 / FAQ</span><small>与联系方式</small></button>
-      <button type="button" class="adm-tab" data-tab="publish"><span>GitHub 直推说明</span><small id="ghConnTag">未配置</small></button>
+      <button type="button" class="adm-tab" data-tab="system"><span>账号与本地存储</span><small id="engineTag">本地库</small></button>
     </nav>
 
     <main class="adm-main">
@@ -60,19 +108,20 @@
       <!-- TAB 4: ABOUT / SERVICES / FAQ / CONTACT -->
       <section class="adm-pane" id="pane-pages"></section>
 
-      <!-- TAB 5: PUBLISH GUIDE -->
-      <section class="adm-pane" id="pane-publish"></section>
+      <!-- TAB 5: ACCOUNTS, STORAGE & OPTIONAL SYNC -->
+      <section class="adm-pane" id="pane-system"></section>
     </main>
   </div>
 
-  <!-- Settings / Publish Modal -->
+  <!-- Modal -->
   <div class="modal-bg" id="modalBg" aria-hidden="true">
     <div class="modal" role="dialog" aria-modal="true" id="modalBox"></div>
   </div>
 
   <div class="toast" id="toast"></div>
 
-  <script src="../assets/builder.js?v=20261226-v7" defer></script>
-  <script src="admin.js?v=20261226-cms2" defer></script>
+  <script src="../assets/localdb.js?v=20261229-local1" defer></script>
+  <script src="../assets/builder.js?v=20261229-local1" defer></script>
+  <script src="admin.js?v=20261229-local1" defer></script>
 </body>
 </html>

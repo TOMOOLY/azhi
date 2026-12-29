@@ -1,27 +1,35 @@
 /* ==========================================================================
-   造物设® ZAOWU STUDIO CMS — Visual Editor & GitHub Pages Publisher
-   Zero-server workflow: reads/writes studio.json, processes local images via
-   Canvas, hydrates live ?draft=1 preview, and commits directly to GitHub.
+   造物设® ZAOWU STUDIO CMS — Pure Local Prototype Workbench
+   Supports:
+   1. Browser-native mode (IndexedDB large media store + local RBAC accounts
+      + version snapshots + instant frontend hydration on all site pages).
+   2. Optional local Python server mode (local_server.py detected via meta tag:
+      direct disk persistence to preview/data/studio.json + static rebuild).
+   3. Collapsible optional GitHub Pages push helper (never required locally).
    ========================================================================== */
 (function () {
   'use strict';
 
-  var DRAFT_KEY = 'zw_admin_draft';
   var CFG_KEY = 'zw_admin_gh';
   var DEFAULT_OWNER = 'TOMOOLY';
   var DEFAULT_REPO = 'azhi';
   var DEFAULT_BRANCH = 'main';
   var QUICK_TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=repo&description=ZAOWU-Studio-CMS';
+  var IS_LOCAL_SERVER = !!document.querySelector('meta[name="zw-local-server"]');
 
   var state = {
+    user: null,
     data: null,
     blobs: {},
-    liveHash: '',
+    savedHash: '',
     activeTab: 'home',
     activeWorkSlug: 'dao-cheng',
     gh: loadGhConfig()
   };
 
+  /* ------------------------------------------------------------------------
+     Helpers & Local Server Fetch
+     ------------------------------------------------------------------------ */
   function loadGhConfig() {
     var base = { owner: DEFAULT_OWNER, repo: DEFAULT_REPO, branch: DEFAULT_BRANCH, token: '', remember: true };
     try {
@@ -37,14 +45,22 @@
     state.gh = Object.assign({ owner: DEFAULT_OWNER, repo: DEFAULT_REPO, branch: DEFAULT_BRANCH, token: '', remember: true }, cfg);
     try {
       sessionStorage.setItem(CFG_KEY, JSON.stringify(state.gh));
-      if (state.gh.remember) {
-        localStorage.setItem(CFG_KEY, JSON.stringify(state.gh));
-      } else {
-        localStorage.removeItem(CFG_KEY);
-      }
+      if (state.gh.remember) localStorage.setItem(CFG_KEY, JSON.stringify(state.gh));
+      else localStorage.removeItem(CFG_KEY);
     } catch (e) {}
-    updateGhBadge();
-    renderActivePane();
+  }
+
+  function apiFetch(path, opts) {
+    opts = opts || {};
+    var headers = Object.assign({}, opts.headers || {});
+    if (opts.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+    return fetch('../api' + path, Object.assign({ credentials: 'same-origin' }, opts, { headers: headers }))
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+          return j;
+        });
+      });
   }
 
   function esc(s) {
@@ -80,24 +96,29 @@
     });
   }
 
-  function persistDraft() {
-    if (!state.data) return;
+  function persistWorkingDraft() {
+    if (!state.data) return Promise.resolve();
     pruneUnusedBlobs();
-    try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ data: state.data, blobs: state.blobs }));
-    } catch (e) {
-      toast('本地草稿图片占用接近上限，请点击「保存并发布上线」先提交本批图片。', 4200);
-    }
     updateStatusBadge();
     updateCounts();
+    if (!IS_LOCAL_SERVER && window.ZWLocalDB) {
+      return window.ZWLocalDB.saveWorkspace(state.data, state.blobs, {
+        author: state.user ? state.user.username : 'admin',
+        committed: false,
+        snapshotNote: ''
+      });
+    }
+    return Promise.resolve();
   }
 
   function updateStatusBadge() {
     var el = document.getElementById('draftStatus');
     if (!el || !state.data) return;
-    var dirty = computeHash(state.data, state.blobs) !== state.liveHash;
+    var dirty = computeHash(state.data, state.blobs) !== state.savedHash;
     el.classList.toggle('is-dirty', dirty);
-    el.querySelector('span').textContent = dirty ? '本地草稿有修改（点“保存并发布上线”同步全网）' : '已与线上保持同步';
+    el.querySelector('span').textContent = dirty
+      ? '有修改待应用（点「保存并生效」生成快照并同步）'
+      : (IS_LOCAL_SERVER ? '已保存至本地硬盘与静态页' : '本地数据库已保存生效');
   }
 
   function updateCounts() {
@@ -107,16 +128,6 @@
     if (cs && state.data) cs.textContent = state.data.lettering.length + '+' + state.data.marks.length;
   }
 
-  function updateGhBadge() {
-    var tag = document.getElementById('ghConnTag');
-    if (!tag) return;
-    tag.textContent = state.gh.token ? 'Token 已配置' : '未配置';
-    tag.style.color = state.gh.token ? '#10b981' : '#f59e0b';
-  }
-
-  /* ------------------------------------------------------------------------
-     Accessible Button -> File Input Wireup
-     ------------------------------------------------------------------------ */
   function wireUploadButtons(scopeEl) {
     scopeEl.querySelectorAll('[data-pick-btn]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -212,46 +223,141 @@
     });
   }
 
-  function tokenNoticeBannerHtml() {
-    if (state.gh.token) return '';
-    return '<div class="adm-notice">' +
-      '<div><strong>提示：修改内容会立即存为本地草稿（可点上方「实时预览草稿 ↗」检验），首次「发布上线」需填写 GitHub Token</strong><br />' +
-      '<span>如果还没配置 Token，可点击右侧按钮一键去 GitHub 生成后粘贴回来，1 分钟搞定。</span></div>' +
-      '<div style="display:flex;gap:8px;">' +
-        '<a class="btn btn--sm" href="' + QUICK_TOKEN_URL + '" target="_blank" rel="noopener">一键生成 Token ↗</a>' +
-        '<button type="button" class="btn btn--sm btn--primary" data-open-settings>粘贴 Token</button>' +
-      '</div>' +
-    '</div>';
+  /* ------------------------------------------------------------------------
+     Authentication Gate & Engine Boot
+     ------------------------------------------------------------------------ */
+  function renderUserChip() {
+    var chip = document.getElementById('userChip');
+    if (!chip) return;
+    if (!state.user) { chip.innerHTML = ''; return; }
+    chip.innerHTML = '<b>' + esc(state.user.displayName) + '</b>' +
+      '<span style="color:var(--mute);">· ' + (state.user.role === 'owner' ? '主理人' : '设计师') + '</span>' +
+      '<button type="button" id="btnLogout">退出</button>';
+    document.getElementById('btnLogout').addEventListener('click', doLogout);
+  }
+
+  function showAuthScreen(show) {
+    var scr = document.getElementById('authScreen');
+    if (!scr) return;
+    scr.classList.toggle('is-hidden', !show);
+    var modeTag = document.getElementById('authModeTag');
+    if (modeTag) {
+      modeTag.textContent = IS_LOCAL_SERVER
+        ? '已连接本地 Python 硬盘服务 (local_server.py · Cookie 会话)'
+        : '浏览器本地数据库原型（IndexedDB 持久化 · 零外部配置）';
+    }
+  }
+
+  function authenticateCredentials(username, password) {
+    var errEl = document.getElementById('loginErr');
+    if (errEl) errEl.textContent = '';
+    var p = IS_LOCAL_SERVER
+      ? apiFetch('/login', { method: 'POST', body: JSON.stringify({ username: username, password: password }) }).then(function (r) { return r.user; })
+      : window.ZWLocalDB.authenticate(username, password);
+
+    return p.then(function (user) {
+      state.user = user;
+      showAuthScreen(false);
+      renderUserChip();
+      initLoad();
+      toast('欢迎回来，' + user.displayName);
+    }).catch(function (err) {
+      if (errEl) errEl.textContent = err.message || '登录失败';
+    });
+  }
+
+  function doLogout() {
+    var p = IS_LOCAL_SERVER ? apiFetch('/logout', { method: 'POST' }) : Promise.resolve(window.ZWLocalDB.logout());
+    p.finally(function () {
+      state.user = null;
+      renderUserChip();
+      showAuthScreen(true);
+    });
+  }
+
+  function boot() {
+    var sub = document.getElementById('engineSub');
+    var tag = document.getElementById('engineTag');
+    if (sub) sub.textContent = IS_LOCAL_SERVER ? '本地服务模式 · 写入 studio.json 并重编 HTML' : '浏览器本地数据库原型 · IndexedDB 大容量持久化';
+    if (tag) tag.textContent = IS_LOCAL_SERVER ? '硬盘服务' : '本地库';
+
+    var form = document.getElementById('loginForm');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      authenticateCredentials(
+        document.getElementById('loginUser').value.trim(),
+        document.getElementById('loginPass').value
+      );
+    });
+    document.getElementById('btnQuickOwner').addEventListener('click', function () {
+      document.getElementById('loginUser').value = 'admin';
+      document.getElementById('loginPass').value = 'zaowu2026';
+      authenticateCredentials('admin', 'zaowu2026');
+    });
+    document.getElementById('btnQuickEditor').addEventListener('click', function () {
+      document.getElementById('loginUser').value = 'designer';
+      document.getElementById('loginPass').value = 'design2026';
+      authenticateCredentials('designer', 'design2026');
+    });
+
+    if (IS_LOCAL_SERVER) {
+      apiFetch('/me')
+        .then(function (r) {
+          if (r && r.user) {
+            state.user = r.user;
+            showAuthScreen(false);
+            renderUserChip();
+            initLoad();
+          } else {
+            showAuthScreen(true);
+          }
+        })
+        .catch(function () { showAuthScreen(true); });
+    } else if (window.ZWLocalDB) {
+      var sess = window.ZWLocalDB.getSession();
+      if (sess) {
+        state.user = sess;
+        showAuthScreen(false);
+        renderUserChip();
+        initLoad();
+      } else {
+        showAuthScreen(true);
+      }
+    }
   }
 
   /* ------------------------------------------------------------------------
-     Initial Load (studio.json + Draft Check)
+     Initial Data Load (Local Server OR IndexedDB + Seed studio.json)
      ------------------------------------------------------------------------ */
   function initLoad() {
-    updateGhBadge();
-    fetch('../data/studio.json?v=' + Date.now())
-      .then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      })
+    var loadBase = IS_LOCAL_SERVER
+      ? apiFetch('/studio').then(function (r) { return r.data; })
+      : fetch('../data/studio.json?v=' + Date.now()).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        });
+
+    loadBase
       .then(function (liveData) {
-        state.liveHash = computeHash(liveData, {});
-        var usedDraft = false;
-        try {
-          var raw = localStorage.getItem(DRAFT_KEY);
-          if (raw) {
-            var parsed = JSON.parse(raw);
-            if (parsed && parsed.data && Array.isArray(parsed.data.works) && parsed.data.works.length) {
-              state.data = parsed.data;
-              state.blobs = parsed.blobs || {};
-              usedDraft = true;
+        if (!IS_LOCAL_SERVER && window.ZWLocalDB) {
+          return window.ZWLocalDB.loadWorkspace().then(function (ws) {
+            if (ws && ws.active && ws.data) {
+              state.data = ws.data;
+              state.blobs = ws.blobs || {};
+              state.savedHash = ws.committed ? computeHash(ws.data, ws.blobs) : computeHash(liveData, {});
+            } else {
+              state.data = JSON.parse(JSON.stringify(liveData));
+              state.blobs = {};
+              state.savedHash = computeHash(state.data, {});
             }
-          }
-        } catch (e) {}
-        if (!usedDraft) {
+          });
+        } else {
           state.data = JSON.parse(JSON.stringify(liveData));
           state.blobs = {};
+          state.savedHash = computeHash(state.data, {});
         }
+      })
+      .then(function () {
         if (!state.data.works.some(function (w) { return w.slug === state.activeWorkSlug; })) {
           state.activeWorkSlug = state.data.works[0] ? state.data.works[0].slug : '';
         }
@@ -284,11 +390,7 @@
     else if (state.activeTab === 'works') renderWorksPane();
     else if (state.activeTab === 'specs') renderSpecsPane();
     else if (state.activeTab === 'pages') renderPagesPane();
-    else if (state.activeTab === 'publish') renderPublishPane();
-
-    document.querySelectorAll('[data-open-settings]').forEach(function (b) {
-      b.addEventListener('click', openSettingsModal);
-    });
+    else if (state.activeTab === 'system') renderSystemPane();
   }
 
   /* ------------------------------------------------------------------------
@@ -349,8 +451,7 @@
     }).join('');
 
     root.innerHTML =
-      '<div class="pane-hd"><div><h1>首页编排与核心文案</h1><p>完全对应参考站 4 段结构：全屏 Hero 展播 → 工作室宣言 → Selected Work (8 组) → Clients。</p></div></div>' +
-      tokenNoticeBannerHtml() +
+      '<div class="pane-hd"><div><h1>首页编排与核心文案</h1><p>完全对应 4 段首页结构：全屏 Hero 展播 → 工作室宣言 → Selected Work (8 组) → Clients。输入修改立即保存本地，点右上角「保存并生效」生成快照。</p></div></div>' +
       '<div class="card">' +
         '<div class="card-h">工作室主页文案 <small>对应首页第二段大字与 Clients 区块</small></div>' +
         '<div class="fg"><label>页面 Title <span>&lt;title&gt;</span></label><input class="inp" id="hmTitle" value="' + esc(hm.title) + '" /></div>' +
@@ -358,7 +459,7 @@
         '<div class="fg"><label>Clients 区块右栏说明文案</label><textarea class="txa" id="hmClientsCopy" style="min-height:64px;">' + esc(hm.clientsCopy) + '</textarea></div>' +
       '</div>' +
       '<div class="card">' +
-        '<div class="card-h">首页 Selected Work 精选作品排序 <small>已选 ' + hm.selectedSlugs.length + ' 项（建议保持 8 项双列 4 排对齐参考站）</small></div>' +
+        '<div class="card-h">首页 Selected Work 精选作品排序 <small>已选 ' + hm.selectedSlugs.length + ' 项（建议保持 8 项双列 4 排）</small></div>' +
         '<div class="sel-list" style="margin-bottom:14px;">' + selChecks + '</div>' +
         '<div style="border:1px solid var(--line);border-radius:8px;overflow:hidden;">' + (selOrderRows || '<div style="padding:14px;color:var(--mute)">请至少勾选 1 个作品</div>') + '</div>' +
       '</div>' +
@@ -368,9 +469,9 @@
       '</div>';
 
     wireUploadButtons(root);
-    root.querySelector('#hmTitle').addEventListener('input', function (e) { hm.title = e.target.value; persistDraft(); });
-    root.querySelector('#hmIntro').addEventListener('input', function (e) { hm.introStatement = e.target.value; persistDraft(); });
-    root.querySelector('#hmClientsCopy').addEventListener('input', function (e) { hm.clientsCopy = e.target.value; persistDraft(); });
+    root.querySelector('#hmTitle').addEventListener('input', function (e) { hm.title = e.target.value; persistWorkingDraft(); });
+    root.querySelector('#hmIntro').addEventListener('input', function (e) { hm.introStatement = e.target.value; persistWorkingDraft(); });
+    root.querySelector('#hmClientsCopy').addEventListener('input', function (e) { hm.clientsCopy = e.target.value; persistWorkingDraft(); });
 
     root.querySelectorAll('[data-sel-chk]').forEach(function (chk) {
       chk.addEventListener('change', function () {
@@ -378,7 +479,7 @@
         var i = hm.selectedSlugs.indexOf(slug);
         if (chk.checked && i === -1) hm.selectedSlugs.push(slug);
         if (!chk.checked && i !== -1) hm.selectedSlugs.splice(i, 1);
-        persistDraft();
+        persistWorkingDraft();
         renderHomePane();
       });
     });
@@ -390,7 +491,7 @@
         var j = i + dir;
         if (j < 0 || j >= hm.selectedSlugs.length) return;
         var tmp = hm.selectedSlugs[i]; hm.selectedSlugs[i] = hm.selectedSlugs[j]; hm.selectedSlugs[j] = tmp;
-        persistDraft();
+        persistWorkingDraft();
         renderHomePane();
       });
     });
@@ -404,20 +505,20 @@
           d.heroSlides[idx].title = w.name;
           d.heroSlides[idx].sub = w.desc;
         }
-        persistDraft();
+        persistWorkingDraft();
         renderHomePane();
       });
     });
     root.querySelectorAll('[data-hero-title]').forEach(function (inp) {
       inp.addEventListener('input', function () {
         d.heroSlides[parseInt(inp.getAttribute('data-hero-title'), 10)].title = inp.value;
-        persistDraft();
+        persistWorkingDraft();
       });
     });
     root.querySelectorAll('[data-hero-sub]').forEach(function (tx) {
       tx.addEventListener('input', function () {
         d.heroSlides[parseInt(tx.getAttribute('data-hero-sub'), 10)].sub = tx.value;
-        persistDraft();
+        persistWorkingDraft();
       });
     });
     root.querySelectorAll('[data-hero-mv]').forEach(function (b) {
@@ -425,14 +526,14 @@
         var p = b.getAttribute('data-hero-mv').split(':'), i = +p[0], j = i + (+p[1]);
         if (j < 0 || j >= d.heroSlides.length) return;
         var t = d.heroSlides[i]; d.heroSlides[i] = d.heroSlides[j]; d.heroSlides[j] = t;
-        persistDraft(); renderHomePane();
+        persistWorkingDraft(); renderHomePane();
       });
     });
     root.querySelectorAll('[data-hero-del]').forEach(function (b) {
       b.addEventListener('click', function () {
         if (d.heroSlides.length <= 1) return toast('首屏至少保留 1 帧轮播');
         d.heroSlides.splice(+b.getAttribute('data-hero-del'), 1);
-        persistDraft(); renderHomePane();
+        persistWorkingDraft(); renderHomePane();
       });
     });
     root.querySelectorAll('[data-hero-img]').forEach(function (inp) {
@@ -443,7 +544,7 @@
           var path = makeUploadPath('hero-' + d.heroSlides[idx].slug, res.ext);
           state.blobs[path] = res.dataUrl;
           d.heroSlides[idx].src = path;
-          persistDraft(); renderHomePane();
+          persistWorkingDraft(); renderHomePane();
           toast('已替换 Hero 首屏视觉图');
         }).catch(function (err) { toast(err.message); });
       });
@@ -451,7 +552,7 @@
     root.querySelector('#btnAddHero').addEventListener('click', function () {
       var w = d.works[0];
       d.heroSlides.push({ slug: w.slug, src: w.hero || w.cover, title: w.name, sub: w.desc });
-      persistDraft(); renderHomePane();
+      persistWorkingDraft(); renderHomePane();
     });
   }
 
@@ -504,7 +605,6 @@
       '<div class="pane-hd"><div><h1>作品集 Bento 排序与案例编辑</h1><p>左栏顺序直接决定 /works/ 页面每组「1 竖 2 横」Bento 排列；右侧可编辑全部文案、封面图、章节与高清展板，随时新建作品。</p></div>' +
         '<button type="button" class="btn btn--primary" id="btnNewWork">+ 新建作品全案</button>' +
       '</div>' +
-      tokenNoticeBannerHtml() +
       '<div class="works-bench">' +
         '<div class="works-list">' +
           '<div class="works-list-head"><strong>全部作品 (' + ordered.length + ')</strong><span style="font-size:11px;color:var(--mute);">点 ↑↓ 调 Bento 位</span></div>' +
@@ -529,7 +629,7 @@
         var p = btn.getAttribute('data-w-mv').split(':'), i = +p[0], j = i + (+p[1]);
         if (j < 0 || j >= d.bentoOrder.length) return;
         var tmp = d.bentoOrder[i]; d.bentoOrder[i] = d.bentoOrder[j]; d.bentoOrder[j] = tmp;
-        persistDraft(); renderWorksPane();
+        persistWorkingDraft(); renderWorksPane();
       });
     });
 
@@ -612,7 +712,7 @@
       '<div class="card-h">' +
         '<span>正在编辑：<strong>' + esc(w.name) + '</strong> <small>/' + esc(w.slug) + '/</small></span>' +
         '<div style="display:flex;gap:8px;">' +
-          '<a class="btn btn--sm" id="btnPreviewCase" href="../works/view/index.html?draft=1&slug=' + encodeURIComponent(w.slug) + '" target="_blank">预览此案例页 ↗</a>' +
+          '<a class="btn btn--sm" id="btnPreviewCase" href="../works/view/index.html?slug=' + encodeURIComponent(w.slug) + '" target="_blank">预览此案例页 ↗</a>' +
           '<button type="button" class="btn btn--sm btn--danger" id="btnDeleteWork">删除该作品</button>' +
         '</div>' +
       '</div>' +
@@ -635,7 +735,7 @@
       '</div>' +
     '</div>' +
     '<div class="card">' +
-      '<div class="card-h">三大视觉封面图位 <small>勾选「自动按比例裁切」上传即自动契合参考站卡片无白边比例</small></div>' +
+      '<div class="card-h">三大视觉封面图位 <small>上传即自动按参考站无白边画幅居中裁切</small></div>' +
       '<div style="margin-bottom:10px;"><label class="chk"><input type="checkbox" id="chkAutoCrop" checked />上传封面时自动居中适配画幅比例（横图 820:496 / 竖图 820:1012）</label></div>' +
       '<div class="grid-3">' +
         '<div class="cover-slot">' +
@@ -684,30 +784,34 @@
     wireUploadButtons(area);
 
     var previewLink = area.querySelector('#btnPreviewCase');
-    if (previewLink) previewLink.addEventListener('click', function () { persistDraft(); });
+    if (previewLink) {
+      previewLink.addEventListener('click', function () {
+        persistWorkingDraft();
+      });
+    }
 
     area.querySelector('#btnDeleteWork').addEventListener('click', function () {
       if (state.data.works.length <= 1) return toast('至少需保留 1 个作品');
-      if (!confirm('确定从当前草稿删除作品「' + w.name + '」吗？（可在点“发布”前通过“还原线上版”撤销）')) return;
+      if (!confirm('确定删除作品「' + w.name + '」吗？（可在版本历史或“还原默认版”恢复）')) return;
       state.data.works = state.data.works.filter(function (x) { return x.slug !== w.slug; });
       state.data.bentoOrder = (state.data.bentoOrder || []).filter(function (s) { return s !== w.slug; });
       state.data.home.selectedSlugs = (state.data.home.selectedSlugs || []).filter(function (s) { return s !== w.slug; });
       state.activeWorkSlug = state.data.works[0].slug;
-      persistDraft(); renderWorksPane();
+      persistWorkingDraft(); renderWorksPane();
       toast('已移除作品「' + w.name + '」');
     });
 
-    area.querySelector('#weName').addEventListener('input', function (e) { w.name = e.target.value; persistDraft(); });
-    area.querySelector('#weEn').addEventListener('input', function (e) { w.en = e.target.value; persistDraft(); });
-    area.querySelector('#weYear').addEventListener('input', function (e) { w.year = e.target.value; persistDraft(); });
-    area.querySelector('#weCatLbl').addEventListener('input', function (e) { w.catLabel = e.target.value; persistDraft(); });
-    area.querySelector('#weHeadline').addEventListener('input', function (e) { w.headline = e.target.value; persistDraft(); });
-    area.querySelector('#weDesc').addEventListener('input', function (e) { w.desc = e.target.value; persistDraft(); });
-    area.querySelector('#weLead').addEventListener('input', function (e) { w.leadSummary = e.target.value; persistDraft(); });
-    area.querySelector('#weStory').addEventListener('input', function (e) { w.extraStory = e.target.value; persistDraft(); });
+    area.querySelector('#weName').addEventListener('input', function (e) { w.name = e.target.value; persistWorkingDraft(); });
+    area.querySelector('#weEn').addEventListener('input', function (e) { w.en = e.target.value; persistWorkingDraft(); });
+    area.querySelector('#weYear').addEventListener('input', function (e) { w.year = e.target.value; persistWorkingDraft(); });
+    area.querySelector('#weCatLbl').addEventListener('input', function (e) { w.catLabel = e.target.value; persistWorkingDraft(); });
+    area.querySelector('#weHeadline').addEventListener('input', function (e) { w.headline = e.target.value; persistWorkingDraft(); });
+    area.querySelector('#weDesc').addEventListener('input', function (e) { w.desc = e.target.value; persistWorkingDraft(); });
+    area.querySelector('#weLead').addEventListener('input', function (e) { w.leadSummary = e.target.value; persistWorkingDraft(); });
+    area.querySelector('#weStory').addEventListener('input', function (e) { w.extraStory = e.target.value; persistWorkingDraft(); });
     area.querySelector('#weScope').addEventListener('input', function (e) {
       w.scope = e.target.value.split(/[\/,，]/).map(function (s) { return s.trim(); }).filter(Boolean);
-      persistDraft();
+      persistWorkingDraft();
     });
     area.querySelectorAll('[data-we-cat]').forEach(function (chk) {
       chk.addEventListener('change', function () {
@@ -716,7 +820,7 @@
         var i = w.cats.indexOf(c);
         if (chk.checked && i === -1) w.cats.push(c);
         if (!chk.checked && i !== -1) w.cats.splice(i, 1);
-        persistDraft();
+        persistWorkingDraft();
       });
     });
 
@@ -735,7 +839,7 @@
           var path = makeUploadPath(w.slug + '-' + key, res.ext);
           state.blobs[path] = res.dataUrl;
           w[key] = path;
-          persistDraft(); renderWorksPane();
+          persistWorkingDraft(); renderWorksPane();
           toast('已上传并应用新封面');
         }).catch(function (err) { toast(err.message); });
       });
@@ -744,36 +848,36 @@
       sel.addEventListener('change', function () {
         if (!sel.value) return;
         w[sel.getAttribute('data-pic-pick')] = sel.value;
-        persistDraft(); renderWorksPane();
+        persistWorkingDraft(); renderWorksPane();
       });
     });
 
     area.querySelector('#btnAddChapter').addEventListener('click', function () {
       w.chapters = w.chapters || [];
       w.chapters.push({ label: '新章节', heading: '章节视觉阐述', body: '在这里补充本章节的设计思考与落地细节。', figs: [] });
-      persistDraft(); renderWorksPane();
+      persistWorkingDraft(); renderWorksPane();
     });
     area.querySelectorAll('[data-ch-lbl]').forEach(function (inp) {
-      inp.addEventListener('input', function () { w.chapters[+inp.getAttribute('data-ch-lbl')].label = inp.value; persistDraft(); });
+      inp.addEventListener('input', function () { w.chapters[+inp.getAttribute('data-ch-lbl')].label = inp.value; persistWorkingDraft(); });
     });
     area.querySelectorAll('[data-ch-hd]').forEach(function (inp) {
-      inp.addEventListener('input', function () { w.chapters[+inp.getAttribute('data-ch-hd')].heading = inp.value; persistDraft(); });
+      inp.addEventListener('input', function () { w.chapters[+inp.getAttribute('data-ch-hd')].heading = inp.value; persistWorkingDraft(); });
     });
     area.querySelectorAll('[data-ch-bd]').forEach(function (tx) {
-      tx.addEventListener('input', function () { w.chapters[+tx.getAttribute('data-ch-bd')].body = tx.value; persistDraft(); });
+      tx.addEventListener('input', function () { w.chapters[+tx.getAttribute('data-ch-bd')].body = tx.value; persistWorkingDraft(); });
     });
     area.querySelectorAll('[data-ch-mv]').forEach(function (b) {
       b.addEventListener('click', function () {
         var p = b.getAttribute('data-ch-mv').split(':'), i = +p[0], j = i + (+p[1]);
         if (j < 0 || j >= w.chapters.length) return;
         var t = w.chapters[i]; w.chapters[i] = w.chapters[j]; w.chapters[j] = t;
-        persistDraft(); renderWorksPane();
+        persistWorkingDraft(); renderWorksPane();
       });
     });
     area.querySelectorAll('[data-ch-del]').forEach(function (b) {
       b.addEventListener('click', function () {
         w.chapters.splice(+b.getAttribute('data-ch-del'), 1);
-        persistDraft(); renderWorksPane();
+        persistWorkingDraft(); renderWorksPane();
       });
     });
 
@@ -790,7 +894,7 @@
           w.chapters[ci].figs = w.chapters[ci].figs.concat(newFigs);
           w.deckSlides = (w.deckSlides || []).concat(newFigs.map(function (x) { return x.src; }));
           w.pages = Math.max(w.pages || 1, w.deckSlides.length);
-          persistDraft(); renderWorksPane();
+          persistWorkingDraft(); renderWorksPane();
           toast('已添加 ' + newFigs.length + ' 张展板图片');
         }).catch(function (err) { toast(err.message); });
       });
@@ -800,7 +904,7 @@
       inp.addEventListener('input', function () {
         var p = inp.getAttribute('data-fig-cap').split(':');
         w.chapters[+p[0]].figs[+p[1]].caption = inp.value;
-        persistDraft();
+        persistWorkingDraft();
       });
     });
     area.querySelectorAll('[data-fig-full]').forEach(function (b) {
@@ -808,7 +912,7 @@
         var p = b.getAttribute('data-fig-full').split(':');
         var fg = w.chapters[+p[0]].figs[+p[1]];
         fg.full = !fg.full;
-        persistDraft(); renderWorksPane();
+        persistWorkingDraft(); renderWorksPane();
       });
     });
     area.querySelectorAll('[data-fig-mv]').forEach(function (b) {
@@ -817,14 +921,14 @@
         var arr = w.chapters[ci].figs;
         if (fj < 0 || fj >= arr.length) return;
         var t = arr[fi]; arr[fi] = arr[fj]; arr[fj] = t;
-        persistDraft(); renderWorksPane();
+        persistWorkingDraft(); renderWorksPane();
       });
     });
     area.querySelectorAll('[data-fig-del]').forEach(function (b) {
       b.addEventListener('click', function () {
         var p = b.getAttribute('data-fig-del').split(':');
         w.chapters[+p[0]].figs.splice(+p[1], 1);
-        persistDraft(); renderWorksPane();
+        persistWorkingDraft(); renderWorksPane();
       });
     });
 
@@ -836,7 +940,7 @@
       if (!list.length) return toast('章节里还没有图片可同步');
       w.deckSlides = list;
       w.pages = list.length;
-      persistDraft(); renderWorksPane();
+      persistWorkingDraft(); renderWorksPane();
       toast('已从章节同步 ' + list.length + ' 页高清画册');
     });
     area.querySelector('#inpAddDeckSlides').addEventListener('change', function (e) {
@@ -850,7 +954,7 @@
       })).then(function (paths) {
         w.deckSlides = (w.deckSlides || []).concat(paths);
         w.pages = Math.max(w.pages || 1, w.deckSlides.length);
-        persistDraft(); renderWorksPane();
+        persistWorkingDraft(); renderWorksPane();
         toast('已添加 ' + paths.length + ' 张画册展板');
       });
     });
@@ -859,14 +963,14 @@
         var p = b.getAttribute('data-dk-mv').split(':'), i = +p[0], j = i + (+p[1]);
         if (j < 0 || j >= w.deckSlides.length) return;
         var t = w.deckSlides[i]; w.deckSlides[i] = w.deckSlides[j]; w.deckSlides[j] = t;
-        persistDraft(); renderWorksPane();
+        persistWorkingDraft(); renderWorksPane();
       });
     });
     area.querySelectorAll('[data-dk-del]').forEach(function (b) {
       b.addEventListener('click', function () {
         w.deckSlides.splice(+b.getAttribute('data-dk-del'), 1);
         w.pages = Math.max(1, w.deckSlides.length);
-        persistDraft(); renderWorksPane();
+        persistWorkingDraft(); renderWorksPane();
       });
     });
   }
@@ -877,10 +981,18 @@
       '<div class="fg"><label>品牌 / 项目名称</label><input class="inp" id="nwName" placeholder="如：山海茶室 · MOUNTEA" /></div>' +
       '<div class="fg"><label>英文路径标识 Slug <span>只能用小写字母、数字和连字符 -，将生成 /works/slug/</span></label><input class="inp" id="nwSlug" placeholder="如：mountain-tea" /></div>' +
       '<div class="fg"><label>英文副标与年份</label><div class="grid-2"><input class="inp" id="nwEn" placeholder="MOUNTEA · Specialty Tea" /><input class="inp" id="nwYear" value="2026" /></div></div>' +
-      '<div class="fg"><label>上传主封面图 <span>（建议先传一张代表图，随后可在右侧编辑器完善章节与多图）</span></label><input type="file" id="nwFile" accept="image/*" class="inp" /></div>' +
+      '<div class="fg"><label>上传主封面图 <span>（建议先传一张代表图，随后可在右侧编辑器完善章节与多图）</span></label>' +
+        '<div style="display:flex;align-items:center;gap:10px;"><button type="button" class="btn btn--sm" id="nwPickFile">选择图片文件</button><span id="nwFileName" style="font-size:12px;color:var(--mute);">未选择（默认使用占位图）</span></div>' +
+        '<input type="file" id="nwFile" accept="image/*" class="vh-file" />' +
+      '</div>' +
       '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;"><button type="button" class="btn btn--primary" id="nwCreate">创建并进入编辑</button></div>',
       function (box) {
         box.querySelector('#mClose').addEventListener('click', closeModal);
+        var fileInp = box.querySelector('#nwFile');
+        box.querySelector('#nwPickFile').addEventListener('click', function () { fileInp.click(); });
+        fileInp.addEventListener('change', function () {
+          box.querySelector('#nwFileName').textContent = (fileInp.files && fileInp.files[0]) ? fileInp.files[0].name : '未选择';
+        });
         box.querySelector('#nwCreate').addEventListener('click', function () {
           var name = box.querySelector('#nwName').value.trim();
           var slug = box.querySelector('#nwSlug').value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '');
@@ -888,7 +1000,6 @@
           if (!slug) slug = 'brand-' + Date.now().toString(36);
           if (state.data.works.some(function (x) { return x.slug === slug; })) return toast('该 Slug 已存在，请换一个');
 
-          var fileInp = box.querySelector('#nwFile');
           var createWithCover = function (covPath, heroPath) {
             var newWork = {
               slug: slug,
@@ -912,10 +1023,10 @@
             state.data.works.unshift(newWork);
             state.data.bentoOrder = [slug].concat(state.data.bentoOrder || []);
             state.activeWorkSlug = slug;
-            persistDraft();
+            persistWorkingDraft();
             closeModal();
             renderWorksPane();
-            toast('已新建作品「' + name + '」，可继续传图完善章节');
+            toast('已新建作品「' + name + '」，点「保存并生效」即可在本地官网看到');
           };
 
           if (fileInp.files && fileInp.files[0]) {
@@ -970,7 +1081,6 @@
 
     root.innerHTML =
       '<div class="pane-hd"><div><h1>原创字形标本 &amp; 品牌印记库</h1><p>建议上传白色或浅米色透明背景 PNG，自动呈现在深黑展柜中（支持 /works 横向画廊与首页 Clients 跑马灯）。</p></div></div>' +
-      tokenNoticeBannerHtml() +
       '<div class="card">' +
         '<div class="card-h"><span>Original Lettering 原创字形 (' + d.lettering.length + ' 组)</span>' +
           '<button type="button" class="btn btn--sm btn--primary" data-pick-btn>+ 上传新字形 PNG</button>' +
@@ -1000,7 +1110,7 @@
           var n = d.lettering.length + 1;
           d.lettering.push({ id: n, src: path, label: 'LETTERING · ' + String(n).padStart(2, '0') });
         });
-      })).then(function () { persistDraft(); renderSpecsPane(); toast('已新增字形标本'); });
+      })).then(function () { persistWorkingDraft(); renderSpecsPane(); toast('已新增字形标本'); });
     });
 
     root.querySelector('#inpAddMark').addEventListener('change', function (e) {
@@ -1012,45 +1122,45 @@
           var base = f.name.replace(/\.[^.]+$/, '');
           d.marks.push({ slug: base, src: path, name: String(d.marks.length + 1).padStart(2, '0') + ' · ' + base, row: 2 });
         });
-      })).then(function () { persistDraft(); renderSpecsPane(); toast('已新增品牌印记'); });
+      })).then(function () { persistWorkingDraft(); renderSpecsPane(); toast('已新增品牌印记'); });
     });
 
     root.querySelector('#btnSyncMarquee').addEventListener('click', function () {
       var half = Math.ceil(d.marks.length / 2);
       d.marqueeRow1 = d.marks.slice(0, half).map(function (m) { return { src: m.src, name: m.name }; });
       d.marqueeRow2 = d.marks.slice(half).map(function (m) { return { src: m.src, name: m.name }; });
-      persistDraft();
+      persistWorkingDraft();
       toast('已将当前全部 ' + d.marks.length + ' 枚印记平均分配至首页两行 Clients 走马灯');
     });
 
     root.querySelectorAll('[data-lt-lbl]').forEach(function (inp) {
-      inp.addEventListener('input', function () { d.lettering[+inp.getAttribute('data-lt-lbl')].label = inp.value; persistDraft(); });
+      inp.addEventListener('input', function () { d.lettering[+inp.getAttribute('data-lt-lbl')].label = inp.value; persistWorkingDraft(); });
     });
     root.querySelectorAll('[data-lt-mv]').forEach(function (b) {
       b.addEventListener('click', function () {
         var p = b.getAttribute('data-lt-mv').split(':'), i = +p[0], j = i + (+p[1]);
         if (j < 0 || j >= d.lettering.length) return;
         var t = d.lettering[i]; d.lettering[i] = d.lettering[j]; d.lettering[j] = t;
-        persistDraft(); renderSpecsPane();
+        persistWorkingDraft(); renderSpecsPane();
       });
     });
     root.querySelectorAll('[data-lt-del]').forEach(function (b) {
-      b.addEventListener('click', function () { d.lettering.splice(+b.getAttribute('data-lt-del'), 1); persistDraft(); renderSpecsPane(); });
+      b.addEventListener('click', function () { d.lettering.splice(+b.getAttribute('data-lt-del'), 1); persistWorkingDraft(); renderSpecsPane(); });
     });
 
     root.querySelectorAll('[data-mk-nm]').forEach(function (inp) {
-      inp.addEventListener('input', function () { d.marks[+inp.getAttribute('data-mk-nm')].name = inp.value; persistDraft(); });
+      inp.addEventListener('input', function () { d.marks[+inp.getAttribute('data-mk-nm')].name = inp.value; persistWorkingDraft(); });
     });
     root.querySelectorAll('[data-mk-mv]').forEach(function (b) {
       b.addEventListener('click', function () {
         var p = b.getAttribute('data-mk-mv').split(':'), i = +p[0], j = i + (+p[1]);
         if (j < 0 || j >= d.marks.length) return;
         var t = d.marks[i]; d.marks[i] = d.marks[j]; d.marks[j] = t;
-        persistDraft(); renderSpecsPane();
+        persistWorkingDraft(); renderSpecsPane();
       });
     });
     root.querySelectorAll('[data-mk-del]').forEach(function (b) {
-      b.addEventListener('click', function () { d.marks.splice(+b.getAttribute('data-mk-del'), 1); persistDraft(); renderSpecsPane(); });
+      b.addEventListener('click', function () { d.marks.splice(+b.getAttribute('data-mk-del'), 1); persistWorkingDraft(); renderSpecsPane(); });
     });
   }
 
@@ -1131,7 +1241,6 @@
 
     root.innerHTML =
       '<div class="pane-hd"><div><h1>关于 / 服务 / FAQ 与联系方式</h1><p>全站 Footer 联系信息、关于页简介与年表、服务能力矩阵及 FAQ 常见问答全部可直接修改。</p></div></div>' +
-      tokenNoticeBannerHtml() +
       '<div class="card">' +
         '<div class="card-h">全站 Contact 页脚与个人品牌名称</div>' +
         '<div class="grid-3">' +
@@ -1169,68 +1278,68 @@
 
     wireUploadButtons(root);
 
-    root.querySelector('#ctPhoneDisp').addEventListener('input', function (e) { ct.phoneDisplay = e.target.value; persistDraft(); });
-    root.querySelector('#ctPhoneRaw').addEventListener('input', function (e) { ct.phoneRaw = e.target.value; persistDraft(); });
-    root.querySelector('#ctWechat').addEventListener('input', function (e) { ct.wechat = e.target.value; persistDraft(); });
-    root.querySelector('#ctEmail').addEventListener('input', function (e) { ct.email = e.target.value; persistDraft(); });
-    root.querySelector('#ctLoc').addEventListener('input', function (e) { ct.location = e.target.value; persistDraft(); });
-    root.querySelector('#ctHours').addEventListener('input', function (e) { ct.hours = e.target.value; persistDraft(); });
-    root.querySelector('#ctLead').addEventListener('input', function (e) { ct.lead = e.target.value; persistDraft(); });
-    root.querySelector('#stCopy').addEventListener('input', function (e) { d.studio.footerCopyright = e.target.value; persistDraft(); });
-    root.querySelector('#stLoc').addEventListener('input', function (e) { d.studio.footerLocation = e.target.value; persistDraft(); });
-    root.querySelector('#abIntro').addEventListener('input', function (e) { ab.introStatement = e.target.value; persistDraft(); });
+    root.querySelector('#ctPhoneDisp').addEventListener('input', function (e) { ct.phoneDisplay = e.target.value; persistWorkingDraft(); });
+    root.querySelector('#ctPhoneRaw').addEventListener('input', function (e) { ct.phoneRaw = e.target.value; persistWorkingDraft(); });
+    root.querySelector('#ctWechat').addEventListener('input', function (e) { ct.wechat = e.target.value; persistWorkingDraft(); });
+    root.querySelector('#ctEmail').addEventListener('input', function (e) { ct.email = e.target.value; persistWorkingDraft(); });
+    root.querySelector('#ctLoc').addEventListener('input', function (e) { ct.location = e.target.value; persistWorkingDraft(); });
+    root.querySelector('#ctHours').addEventListener('input', function (e) { ct.hours = e.target.value; persistWorkingDraft(); });
+    root.querySelector('#ctLead').addEventListener('input', function (e) { ct.lead = e.target.value; persistWorkingDraft(); });
+    root.querySelector('#stCopy').addEventListener('input', function (e) { d.studio.footerCopyright = e.target.value; persistWorkingDraft(); });
+    root.querySelector('#stLoc').addEventListener('input', function (e) { d.studio.footerLocation = e.target.value; persistWorkingDraft(); });
+    root.querySelector('#abIntro').addEventListener('input', function (e) { ab.introStatement = e.target.value; persistWorkingDraft(); });
     root.querySelector('#abBio').addEventListener('input', function (e) {
       ab.bioParagraphs = e.target.value.split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
-      persistDraft();
+      persistWorkingDraft();
     });
-    root.querySelector('#abJoin').addEventListener('input', function (e) { ab.joinCopy = e.target.value; persistDraft(); });
-    root.querySelector('#svIntro').addEventListener('input', function (e) { sv.introStatement = e.target.value; persistDraft(); });
+    root.querySelector('#abJoin').addEventListener('input', function (e) { ab.joinCopy = e.target.value; persistWorkingDraft(); });
+    root.querySelector('#svIntro').addEventListener('input', function (e) { sv.introStatement = e.target.value; persistWorkingDraft(); });
 
     root.querySelectorAll('[data-st-num]').forEach(function (inp) {
-      inp.addEventListener('input', function () { ab.stats[+inp.getAttribute('data-st-num')].num = parseInt(inp.value, 10) || 0; persistDraft(); });
+      inp.addEventListener('input', function () { ab.stats[+inp.getAttribute('data-st-num')].num = parseInt(inp.value, 10) || 0; persistWorkingDraft(); });
     });
     root.querySelectorAll('[data-st-suf]').forEach(function (inp) {
-      inp.addEventListener('input', function () { ab.stats[+inp.getAttribute('data-st-suf')].suffix = inp.value; persistDraft(); });
+      inp.addEventListener('input', function () { ab.stats[+inp.getAttribute('data-st-suf')].suffix = inp.value; persistWorkingDraft(); });
     });
     root.querySelectorAll('[data-st-lbl]').forEach(function (inp) {
-      inp.addEventListener('input', function () { ab.stats[+inp.getAttribute('data-st-lbl')].label = inp.value; persistDraft(); });
+      inp.addEventListener('input', function () { ab.stats[+inp.getAttribute('data-st-lbl')].label = inp.value; persistWorkingDraft(); });
     });
 
-    root.querySelectorAll('[data-dc-t]').forEach(function (el) { el.addEventListener('input', function () { ab.disciplines[+el.getAttribute('data-dc-t')].title = el.value; persistDraft(); }); });
-    root.querySelectorAll('[data-dc-e]').forEach(function (el) { el.addEventListener('input', function () { ab.disciplines[+el.getAttribute('data-dc-e')].en = el.value; persistDraft(); }); });
-    root.querySelectorAll('[data-dc-d]').forEach(function (el) { el.addEventListener('input', function () { ab.disciplines[+el.getAttribute('data-dc-d')].desc = el.value; persistDraft(); }); });
+    root.querySelectorAll('[data-dc-t]').forEach(function (el) { el.addEventListener('input', function () { ab.disciplines[+el.getAttribute('data-dc-t')].title = el.value; persistWorkingDraft(); }); });
+    root.querySelectorAll('[data-dc-e]').forEach(function (el) { el.addEventListener('input', function () { ab.disciplines[+el.getAttribute('data-dc-e')].en = el.value; persistWorkingDraft(); }); });
+    root.querySelectorAll('[data-dc-d]').forEach(function (el) { el.addEventListener('input', function () { ab.disciplines[+el.getAttribute('data-dc-d')].desc = el.value; persistWorkingDraft(); }); });
     root.querySelectorAll('[data-dc-img]').forEach(function (inp) {
       inp.addEventListener('change', function () {
         var f = inp.files && inp.files[0]; if (!f) return;
         var i = +inp.getAttribute('data-dc-img');
         processImageFile(f, { maxW: 1200 }).then(function (r) {
-          var p = makeUploadPath('disc-' + (i + 1), r.ext); state.blobs[p] = r.dataUrl; ab.disciplines[i].img = p; persistDraft(); renderPagesPane();
+          var p = makeUploadPath('disc-' + (i + 1), r.ext); state.blobs[p] = r.dataUrl; ab.disciplines[i].img = p; persistWorkingDraft(); renderPagesPane();
         });
       });
     });
 
-    root.querySelectorAll('[data-ms-y]').forEach(function (el) { el.addEventListener('input', function () { ab.milestones[+el.getAttribute('data-ms-y')].year = el.value; persistDraft(); }); });
-    root.querySelectorAll('[data-ms-t]').forEach(function (el) { el.addEventListener('input', function () { ab.milestones[+el.getAttribute('data-ms-t')].title = el.value; persistDraft(); }); });
-    root.querySelectorAll('[data-ms-e]').forEach(function (el) { el.addEventListener('input', function () { ab.milestones[+el.getAttribute('data-ms-e')].en = el.value; persistDraft(); }); });
-    root.querySelectorAll('[data-ms-d]').forEach(function (el) { el.addEventListener('input', function () { ab.milestones[+el.getAttribute('data-ms-d')].desc = el.value; persistDraft(); }); });
+    root.querySelectorAll('[data-ms-y]').forEach(function (el) { el.addEventListener('input', function () { ab.milestones[+el.getAttribute('data-ms-y')].year = el.value; persistWorkingDraft(); }); });
+    root.querySelectorAll('[data-ms-t]').forEach(function (el) { el.addEventListener('input', function () { ab.milestones[+el.getAttribute('data-ms-t')].title = el.value; persistWorkingDraft(); }); });
+    root.querySelectorAll('[data-ms-e]').forEach(function (el) { el.addEventListener('input', function () { ab.milestones[+el.getAttribute('data-ms-e')].en = el.value; persistWorkingDraft(); }); });
+    root.querySelectorAll('[data-ms-d]').forEach(function (el) { el.addEventListener('input', function () { ab.milestones[+el.getAttribute('data-ms-d')].desc = el.value; persistWorkingDraft(); }); });
     root.querySelectorAll('[data-ms-img]').forEach(function (inp) {
       inp.addEventListener('change', function () {
         var f = inp.files && inp.files[0]; if (!f) return;
         var i = +inp.getAttribute('data-ms-img');
         processImageFile(f, { maxW: 1200 }).then(function (r) {
-          var p = makeUploadPath('ms-' + (i + 1), r.ext); state.blobs[p] = r.dataUrl; ab.milestones[i].img = p; persistDraft(); renderPagesPane();
+          var p = makeUploadPath('ms-' + (i + 1), r.ext); state.blobs[p] = r.dataUrl; ab.milestones[i].img = p; persistWorkingDraft(); renderPagesPane();
         });
       });
     });
 
-    root.querySelectorAll('[data-cp-t]').forEach(function (el) { el.addEventListener('input', function () { sv.capabilities[+el.getAttribute('data-cp-t')].title = el.value; persistDraft(); }); });
-    root.querySelectorAll('[data-cp-e]').forEach(function (el) { el.addEventListener('input', function () { sv.capabilities[+el.getAttribute('data-cp-e')].en = el.value; persistDraft(); }); });
-    root.querySelectorAll('[data-cp-l]').forEach(function (el) { el.addEventListener('input', function () { sv.capabilities[+el.getAttribute('data-cp-l')].lead = el.value; persistDraft(); }); });
-    root.querySelectorAll('[data-cp-d]').forEach(function (el) { el.addEventListener('input', function () { sv.capabilities[+el.getAttribute('data-cp-d')].desc = el.value; persistDraft(); }); });
+    root.querySelectorAll('[data-cp-t]').forEach(function (el) { el.addEventListener('input', function () { sv.capabilities[+el.getAttribute('data-cp-t')].title = el.value; persistWorkingDraft(); }); });
+    root.querySelectorAll('[data-cp-e]').forEach(function (el) { el.addEventListener('input', function () { sv.capabilities[+el.getAttribute('data-cp-e')].en = el.value; persistWorkingDraft(); }); });
+    root.querySelectorAll('[data-cp-l]').forEach(function (el) { el.addEventListener('input', function () { sv.capabilities[+el.getAttribute('data-cp-l')].lead = el.value; persistWorkingDraft(); }); });
+    root.querySelectorAll('[data-cp-d]').forEach(function (el) { el.addEventListener('input', function () { sv.capabilities[+el.getAttribute('data-cp-d')].desc = el.value; persistWorkingDraft(); }); });
     root.querySelectorAll('[data-cp-tags]').forEach(function (el) {
       el.addEventListener('input', function () {
         sv.capabilities[+el.getAttribute('data-cp-tags')].tags = el.value.split(/[\/,，]/).map(function (s) { return s.trim(); }).filter(Boolean);
-        persistDraft();
+        persistWorkingDraft();
       });
     });
     root.querySelectorAll('[data-cp-img]').forEach(function (inp) {
@@ -1238,44 +1347,300 @@
         var f = inp.files && inp.files[0]; if (!f) return;
         var i = +inp.getAttribute('data-cp-img');
         processImageFile(f, { maxW: 1200 }).then(function (r) {
-          var p = makeUploadPath('cap-' + (i + 1), r.ext); state.blobs[p] = r.dataUrl; sv.capabilities[i].img = p; persistDraft(); renderPagesPane();
+          var p = makeUploadPath('cap-' + (i + 1), r.ext); state.blobs[p] = r.dataUrl; sv.capabilities[i].img = p; persistWorkingDraft(); renderPagesPane();
         });
       });
     });
 
-    root.querySelectorAll('[data-sp-t]').forEach(function (el) { el.addEventListener('input', function () { sv.steps[+el.getAttribute('data-sp-t')].title = el.value; persistDraft(); }); });
-    root.querySelectorAll('[data-sp-e]').forEach(function (el) { el.addEventListener('input', function () { sv.steps[+el.getAttribute('data-sp-e')].en = el.value; persistDraft(); }); });
-    root.querySelectorAll('[data-sp-d]').forEach(function (el) { el.addEventListener('input', function () { sv.steps[+el.getAttribute('data-sp-d')].desc = el.value; persistDraft(); }); });
+    root.querySelectorAll('[data-sp-t]').forEach(function (el) { el.addEventListener('input', function () { sv.steps[+el.getAttribute('data-sp-t')].title = el.value; persistWorkingDraft(); }); });
+    root.querySelectorAll('[data-sp-e]').forEach(function (el) { el.addEventListener('input', function () { sv.steps[+el.getAttribute('data-sp-e')].en = el.value; persistWorkingDraft(); }); });
+    root.querySelectorAll('[data-sp-d]').forEach(function (el) { el.addEventListener('input', function () { sv.steps[+el.getAttribute('data-sp-d')].desc = el.value; persistWorkingDraft(); }); });
 
-    root.querySelectorAll('[data-fq-q]').forEach(function (inp) { inp.addEventListener('input', function () { d.faq.items[+inp.getAttribute('data-fq-q')].q = inp.value; persistDraft(); }); });
-    root.querySelectorAll('[data-fq-en]').forEach(function (inp) { inp.addEventListener('input', function () { d.faq.items[+inp.getAttribute('data-fq-en')].en = inp.value; persistDraft(); }); });
-    root.querySelectorAll('[data-fq-a]').forEach(function (tx) { tx.addEventListener('input', function () { d.faq.items[+tx.getAttribute('data-fq-a')].a = tx.value; persistDraft(); }); });
+    root.querySelectorAll('[data-fq-q]').forEach(function (inp) { inp.addEventListener('input', function () { d.faq.items[+inp.getAttribute('data-fq-q')].q = inp.value; persistWorkingDraft(); }); });
+    root.querySelectorAll('[data-fq-en]').forEach(function (inp) { inp.addEventListener('input', function () { d.faq.items[+inp.getAttribute('data-fq-en')].en = inp.value; persistWorkingDraft(); }); });
+    root.querySelectorAll('[data-fq-a]').forEach(function (tx) { tx.addEventListener('input', function () { d.faq.items[+tx.getAttribute('data-fq-a')].a = tx.value; persistWorkingDraft(); }); });
   }
 
   /* ------------------------------------------------------------------------
-     PANE 5: GITHUB DIRECT PUBLISH GUIDE
+     PANE 5: ACCOUNTS, STORAGE & LOCAL PROTOTYPE ENGINE
      ------------------------------------------------------------------------ */
-  function renderPublishPane() {
-    var root = document.getElementById('pane-publish');
-    root.innerHTML =
-      '<div class="pane-hd"><div><h1>零服务器直连 GitHub 自动发布说明</h1><p>后台不存任何密码或秘钥在代码中；Token 仅保留在你自己设备的浏览器内，通过 GitHub 官方 REST API 一次树提交同步全部静态页面与图片。</p></div></div>' +
-      '<div class="card">' +
-        '<div class="card-h">最简单 30 秒生成专属 Token</div>' +
-        '<ol style="padding-left:18px;color:rgba(255,255,255,.84);line-height:2;">' +
-          '<li>在已登录 GitHub 账号（<strong>' + esc(state.gh.owner) + '</strong>）的浏览器中，直接点击：<a href="' + QUICK_TOKEN_URL + '" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;">打开 GitHub 一键新建授权 Token 页面 ↗</a>（已预填 <code>repo</code> 读写权限）。</li>' +
-          '<li>页面底部直接点绿色按钮 <strong>Generate token</strong>，复制生成的 <code>ghp_...</code>（或 Fine-grained <code>github_pat_...</code>）。</li>' +
-          '<li>点击下方 <strong>「粘贴 Token 到后台」</strong>，点测试权限提示绿色 ✅ 后点保存。</li>' +
-          '<li>之后改完任何图文字体、排序或新增作品，点击右上角 <strong>「保存并发布上线」</strong>，15 秒内全网生效！</li>' +
-        '</ol>' +
-        '<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">' +
-          '<a class="btn" href="' + QUICK_TOKEN_URL + '" target="_blank" rel="noopener">1. 去 GitHub 一键生成 Token ↗</a>' +
-          '<button type="button" class="btn btn--primary" data-open-settings>2. 粘贴 Token 到后台</button>' +
+  function fetchUsersList() {
+    if (IS_LOCAL_SERVER) return apiFetch('/users').then(function (r) { return r.users || []; }).catch(function () { return []; });
+    return window.ZWLocalDB.listUsers();
+  }
+
+  function renderSystemPane() {
+    var root = document.getElementById('pane-system');
+    var isOwner = state.user && state.user.role === 'owner';
+
+    var statsPromise = IS_LOCAL_SERVER
+      ? apiFetch('/snapshots').then(function (r) {
+          return {
+            mediaCount: Object.keys(state.blobs || {}).length,
+            snapshotsCount: (r.snapshots || []).length,
+            estimatedMB: '硬盘直存'
+          };
+        }).catch(function () { return { mediaCount: 0, snapshotsCount: 0, estimatedMB: '硬盘直存' }; })
+      : window.ZWLocalDB.getStats();
+
+    Promise.all([statsPromise, isOwner ? fetchUsersList() : Promise.resolve([])]).then(function (res) {
+      var stats = res[0];
+      var users = res[1];
+
+      var usersRows = isOwner ? users.map(function (u) {
+        var isMe = state.user && u.username.toLowerCase() === state.user.username.toLowerCase();
+        return '<div class="acc-row">' +
+          '<div>' +
+            '<strong>' + esc(u.displayName) + '</strong> <code style="color:var(--mute);font-size:12px;">@' + esc(u.username) + '</code> ' +
+            '<span class="role-pill ' + (u.role === 'owner' ? 'role-pill--owner' : '') + '">' + esc(u.roleLabel) + '</span>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;">' +
+            '<button type="button" class="btn btn--sm" data-acc-pw="' + esc(u.username) + '">改密</button>' +
+            (isMe ? '' : '<button type="button" class="btn btn--sm btn--danger" data-acc-del="' + esc(u.username) + '">删除</button>') +
+          '</div>' +
+        '</div>';
+      }).join('') : '<div style="padding:14px;color:var(--mute);font-size:13px;">当前以「设计师」角色登录。如需管理团队账号，请切换主理人账号（admin / zaowu2026）。</div>';
+
+      var addUserForm = isOwner ? (
+        '<div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line);">' +
+          '<div style="font-size:13px;font-weight:600;margin-bottom:10px;">新增团队成员账号</div>' +
+          '<div class="grid-4">' +
+            '<input class="inp" id="newUName" placeholder="账号如 lily" />' +
+            '<input class="inp" id="newUDisp" placeholder="显示名称" />' +
+            '<select class="sel" id="newURole"><option value="editor">设计师（内容编辑）</option><option value="owner">主理人（全权限）</option></select>' +
+            '<input class="inp" id="newUPass" type="password" placeholder="初始密码 (≥4位)" />' +
+          '</div>' +
+          '<div style="margin-top:10px;display:flex;justify-content:flex-end;">' +
+            '<button type="button" class="btn btn--sm btn--primary" id="btnAddUser">+ 创建账号</button>' +
+          '</div>' +
+        '</div>'
+      ) : '';
+
+      root.innerHTML =
+        '<div class="pane-hd"><div><h1>账号与本地持久化存储</h1><p>纯本地原型架构：所有作品文字、章节、本地上传图片与版本快照均存储在当前环境，点击右上角「保存并生效」即刻在前台全站生效。</p></div></div>' +
+        '<div class="card">' +
+          '<div class="card-h"><span>本地引擎运行状态</span><span class="role-pill ' + (IS_LOCAL_SERVER ? 'role-pill--owner' : '') + '">' + (IS_LOCAL_SERVER ? 'Python 本地硬盘服务模式' : '浏览器 IndexedDB 持久化模式') + '</span></div>' +
+          '<div class="grid-4">' +
+            '<div class="metric-box"><small>收录作品总数</small><strong>' + state.data.works.length + ' 组</strong></div>' +
+            '<div class="metric-box"><small>字形 &amp; 标志库</small><strong>' + state.data.lettering.length + ' + ' + state.data.marks.length + '</strong></div>' +
+            '<div class="metric-box"><small>已存本地上传图片</small><strong>' + stats.mediaCount + ' 张</strong></div>' +
+            '<div class="metric-box"><small>本地空间 / 版本快照</small><strong>' + (IS_LOCAL_SERVER ? stats.snapshotsCount + ' 版' : stats.estimatedMB + ' MB / ' + stats.snapshotsCount + '版') + '</strong></div>' +
+          '</div>' +
+          '<div style="margin-top:16px;padding:12px 14px;border-radius:8px;background:#090909;border:1px solid var(--line);font-size:12px;color:rgba(255,255,255,.76);line-height:1.8;">' +
+            '<strong>说明：</strong>无需连接 Google Cloud 或任何外部云平台。当前改完内容并点右上角「保存并生效」，打开任意官网页面即可实时体验改动；若将本仓库下载到个人电脑运行 <code style="color:var(--accent);">python3 preview/local_server.py</code>，后台会自动连接硬盘 REST API，保存同时直接重写 <code style="color:var(--accent);">studio.json</code> 与静态 HTML。' +
+          '</div>' +
         '</div>' +
-      '</div>';
+        '<div class="card">' +
+          '<div class="card-h"><span>工作室团队账号与权限</span><small>预设演示：admin / zaowu2026（主理人） · designer / design2026（设计师）</small></div>' +
+          '<div style="border:1px solid var(--line);border-radius:8px;overflow:hidden;">' + usersRows + '</div>' +
+          addUserForm +
+        '</div>' +
+        '<div class="card">' +
+          '<details class="adm-adv">' +
+            '<summary><span>可选扩展：同步到 GitHub Pages 静态仓库（默认无需配置）</span><span style="font-size:12px;color:var(--mute);">展开 ▾</span></summary>' +
+            '<p style="font-size:12px;color:var(--mute);margin-bottom:12px;">纯本地原型本身已可完整编辑与保存展示。如果你某天希望把这版本地改动同步发布到自己的 GitHub Pages 线上仓库，可按需配置 Token 后点一键发布。</p>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<a class="btn btn--sm" href="' + QUICK_TOKEN_URL + '" target="_blank" rel="noopener">去 GitHub 生成 Token ↗</a>' +
+              '<button type="button" class="btn btn--sm" id="btnOpenGhCfg">配置仓库 Token</button>' +
+              '<button type="button" class="btn btn--sm btn--primary" id="btnOptGhPush">推送当前数据到 GitHub</button>' +
+            '</div>' +
+          '</details>' +
+        '</div>';
+
+      if (isOwner) {
+        root.querySelectorAll('[data-acc-del]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var u = b.getAttribute('data-acc-del');
+            if (!confirm('确认移除账号 @' + u + ' 吗？')) return;
+            var p = IS_LOCAL_SERVER ? apiFetch('/users/' + encodeURIComponent(u), { method: 'DELETE' }) : window.ZWLocalDB.deleteUser(u);
+            p.then(function () { toast('已移除账号 ' + u); renderSystemPane(); }).catch(function (e) { toast(e.message); });
+          });
+        });
+        root.querySelectorAll('[data-acc-pw]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var u = b.getAttribute('data-acc-pw');
+            var nextPw = prompt('为账号 @' + u + ' 设置新密码（至少 4 位）：');
+            if (!nextPw) return;
+            var p = IS_LOCAL_SERVER
+              ? apiFetch('/users', { method: 'POST', body: JSON.stringify({ username: u, password: nextPw }) })
+              : window.ZWLocalDB.upsertUser({ username: u, password: nextPw });
+            p.then(function () { toast('已更新 @' + u + ' 的密码'); }).catch(function (e) { toast(e.message); });
+          });
+        });
+        var addBtn = root.querySelector('#btnAddUser');
+        if (addBtn) {
+          addBtn.addEventListener('click', function () {
+            var payload = {
+              username: root.querySelector('#newUName').value.trim(),
+              displayName: root.querySelector('#newUDisp').value.trim(),
+              role: root.querySelector('#newURole').value,
+              password: root.querySelector('#newUPass').value
+            };
+            var p = IS_LOCAL_SERVER
+              ? apiFetch('/users', { method: 'POST', body: JSON.stringify(payload) })
+              : window.ZWLocalDB.upsertUser(payload);
+            p.then(function () { toast('已新增团队账号'); renderSystemPane(); }).catch(function (e) { toast(e.message); });
+          });
+        }
+      }
+
+      root.querySelector('#btnOpenGhCfg').addEventListener('click', openSettingsModal);
+      root.querySelector('#btnOptGhPush').addEventListener('click', openPublishModal);
+    });
   }
 
   /* ------------------------------------------------------------------------
-     MODALS: Settings + Fast Inline-Tree Publish Pipeline
+     SAVE & APPLY + SNAPSHOT HISTORY + EXPORT/IMPORT MODALS
+     ------------------------------------------------------------------------ */
+  function saveAndApply(note) {
+    if (!state.data) return;
+    pruneUnusedBlobs();
+    var btn = document.getElementById('btnSaveApply');
+    if (btn) { btn.disabled = true; btn.textContent = '保存中...'; }
+
+    var now = new Date();
+    state.data.version = now.getFullYear() +
+      String(now.getMonth() + 1).padStart(2, '0') +
+      String(now.getDate()).padStart(2, '0') + '-' +
+      String(now.getHours()).padStart(2, '0') +
+      String(now.getMinutes()).padStart(2, '0');
+
+    var savePromise;
+    if (IS_LOCAL_SERVER) {
+      var uploadKeys = Object.keys(state.blobs);
+      var chain = Promise.resolve();
+      uploadKeys.forEach(function (k) {
+        chain = chain.then(function () {
+          return apiFetch('/upload', {
+            method: 'POST',
+            body: JSON.stringify({ path: k, dataUrl: state.blobs[k] })
+          }).then(function () { delete state.blobs[k]; });
+        });
+      });
+      savePromise = chain.then(function () {
+        return apiFetch('/studio', {
+          method: 'PUT',
+          body: JSON.stringify({ data: state.data, note: note || '工作台保存应用' })
+        });
+      });
+    } else {
+      savePromise = window.ZWLocalDB.saveWorkspace(state.data, state.blobs, {
+        author: state.user ? state.user.username : 'admin',
+        committed: true,
+        snapshotNote: note || ('工作台保存 (' + state.data.works.length + ' 组作品)')
+      });
+    }
+
+    savePromise
+      .then(function () {
+        state.savedHash = computeHash(state.data, state.blobs);
+        updateStatusBadge();
+        updateCounts();
+        if (state.activeTab === 'system') renderSystemPane();
+        toast('✅ 已保存生效并生成版本快照！点「查看本地站 ↗」即可检验最新效果', 3600);
+      })
+      .catch(function (err) {
+        toast('保存失败：' + err.message, 4000);
+      })
+      .finally(function () {
+        if (btn) { btn.disabled = false; btn.textContent = '保存并生效'; }
+      });
+  }
+
+  function openSnapshotsModal() {
+    var fetchSnaps = IS_LOCAL_SERVER
+      ? apiFetch('/snapshots').then(function (r) { return r.snapshots || []; })
+      : window.ZWLocalDB.listSnapshots();
+
+    fetchSnaps.then(function (snaps) {
+      var rowsHtml = snaps.length ? snaps.map(function (s) {
+        var dt = new Date(s.createdAt);
+        var timeStr = isNaN(dt.getTime()) ? s.createdAt : dt.toLocaleString('zh-CN', { hour12: false });
+        return '<div class="snap-row">' +
+          '<div>' +
+            '<div style="font-weight:500;">' + esc(s.note || '版本快照') + '</div>' +
+            '<div style="font-size:12px;color:var(--mute);">' + esc(timeStr) + ' · 操作人 ' + esc(s.author) + ' · ' + (s.worksCount || 0) + ' 作品</div>' +
+          '</div>' +
+          '<button type="button" class="btn btn--sm" data-snap-restore="' + esc(s.id) + '">回滚到此版本</button>' +
+        '</div>';
+      }).join('') : '<div style="padding:20px;text-align:center;color:var(--mute);">暂无历史快照。点击顶部「保存并生效」会自动为你存档最近 12 个版本。</div>';
+
+      openModal(
+        '<div class="card-h"><span>本地版本历史与回滚</span><button type="button" class="btn btn--sm" id="mClose">关闭</button></div>' +
+        '<div style="border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px;">' + rowsHtml + '</div>' +
+        '<div style="display:flex;justify-content:flex-end;">' +
+          '<button type="button" class="btn btn--primary" id="btnSnapNow">+ 立即归档当前版本</button>' +
+        '</div>',
+        function (box) {
+          box.querySelector('#mClose').addEventListener('click', closeModal);
+          box.querySelector('#btnSnapNow').addEventListener('click', function () {
+            closeModal();
+            saveAndApply('手动创建快照');
+          });
+          box.querySelectorAll('[data-snap-restore]').forEach(function (b) {
+            b.addEventListener('click', function () {
+              var id = b.getAttribute('data-snap-restore');
+              if (!confirm('确认回滚到该历史快照吗？当前面板未归档改动将被覆盖。')) return;
+              var p = IS_LOCAL_SERVER
+                ? apiFetch('/restore', { method: 'POST', body: JSON.stringify({ id: id }) }).then(function (r) { state.data = r.data; state.blobs = {}; })
+                : window.ZWLocalDB.restoreSnapshot(id).then(function (snap) {
+                    state.data = JSON.parse(JSON.stringify(snap.data));
+                    state.blobs = JSON.parse(JSON.stringify(snap.blobs || {}));
+                  });
+              p.then(function () {
+                state.savedHash = computeHash(state.data, state.blobs);
+                updateStatusBadge();
+                updateCounts();
+                renderActivePane();
+                closeModal();
+                toast('已回滚到选定版本');
+              }).catch(function (err) { toast('回滚失败：' + err.message); });
+            });
+          });
+        }
+      );
+    });
+  }
+
+  function openExportModal() {
+    if (!state.data) return;
+    pruneUnusedBlobs();
+    var blobCount = Object.keys(state.blobs).length;
+    openModal(
+      '<div class="card-h"><span>导出本地备份</span><button type="button" class="btn btn--sm" id="mClose">取消</button></div>' +
+      '<p style="font-size:13px;color:var(--mute);margin-bottom:16px;">可导出纯配置文件（适合替换仓库中的 <code>preview/data/studio.json</code>），或导出带本地图片的完整离线备份包。</p>' +
+      '<div style="display:grid;gap:10px;">' +
+        '<button type="button" class="btn btn--primary" id="expBundle" style="justify-content:space-between;height:42px;"><span>下载完整离线包 (.zaowu.json)</span><small style="opacity:.85;">含全部文案 + ' + blobCount + ' 张本地图片</small></button>' +
+        '<button type="button" class="btn" id="expStudio" style="justify-content:space-between;height:42px;"><span>仅下载配置文件 (studio.json)</span><small style="color:var(--mute);">兼容 build.py 构建脚本</small></button>' +
+      '</div>',
+      function (box) {
+        box.querySelector('#mClose').addEventListener('click', closeModal);
+        function triggerDownload(obj, filename) {
+          var blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json;charset=utf-8' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = filename;
+          a.click();
+          closeModal();
+          toast('已导出 ' + filename);
+        }
+        box.querySelector('#expBundle').addEventListener('click', function () {
+          triggerDownload({
+            format: 'zaowu-local-bundle-v1',
+            exportedAt: new Date().toISOString(),
+            data: state.data,
+            blobs: state.blobs
+          }, 'zaowu-backup.zaowu.json');
+        });
+        box.querySelector('#expStudio').addEventListener('click', function () {
+          triggerDownload(state.data, 'studio.json');
+        });
+      }
+    );
+  }
+
+  /* ------------------------------------------------------------------------
+     MODALS: Base + Optional GitHub Settings & Direct Push
      ------------------------------------------------------------------------ */
   var modalBg = document.getElementById('modalBg');
   var modalBox = document.getElementById('modalBox');
@@ -1290,62 +1655,6 @@
     modalBg.setAttribute('aria-hidden', 'true');
   }
   modalBg.addEventListener('click', function (e) { if (e.target === modalBg) closeModal(); });
-
-  function openSettingsModal() {
-    var g = state.gh;
-    openModal(
-      '<div class="card-h"><span>GitHub 仓库发布配置</span><button type="button" class="btn btn--sm" id="mClose">关闭</button></div>' +
-      '<p style="font-size:12px;color:var(--mute);margin-bottom:12px;">若还没有 Token，可点 <a href="' + QUICK_TOKEN_URL + '" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;">这里直达 GitHub 生成页面 ↗</a>（已预选所需权限，生成后复制粘贴到下方）。</p>' +
-      '<div class="grid-3">' +
-        '<div class="fg"><label>Owner</label><input class="inp" id="ghOwner" value="' + esc(g.owner) + '" /></div>' +
-        '<div class="fg"><label>Repo</label><input class="inp" id="ghRepo" value="' + esc(g.repo) + '" /></div>' +
-        '<div class="fg"><label>Branch</label><input class="inp" id="ghBranch" value="' + esc(g.branch) + '" /></div>' +
-      '</div>' +
-      '<div class="fg"><label>GitHub Token <span>仅存本地浏览器</span></label><input type="password" class="inp" id="ghToken" value="' + esc(g.token) + '" placeholder="ghp_... 或 github_pat_..." /></div>' +
-      '<div class="fg"><label class="chk"><input type="checkbox" id="ghRem"' + (g.remember ? ' checked' : '') + ' />在此个人设备上记住 Token</label></div>' +
-      '<div id="ghTestMsg" style="font-size:12px;color:var(--mute);min-height:20px;margin-bottom:12px;"></div>' +
-      '<div style="display:flex;justify-content:space-between;gap:10px;">' +
-        '<button type="button" class="btn" id="btnTestGh">测试仓库写权限</button>' +
-        '<button type="button" class="btn btn--primary" id="btnSaveGh">保存设置</button>' +
-      '</div>',
-      function (box) {
-        box.querySelector('#mClose').addEventListener('click', closeModal);
-        function collect() {
-          return {
-            owner: box.querySelector('#ghOwner').value.trim() || DEFAULT_OWNER,
-            repo: box.querySelector('#ghRepo').value.trim() || DEFAULT_REPO,
-            branch: box.querySelector('#ghBranch').value.trim() || DEFAULT_BRANCH,
-            token: box.querySelector('#ghToken').value.trim(),
-            remember: box.querySelector('#ghRem').checked
-          };
-        }
-        box.querySelector('#btnSaveGh').addEventListener('click', function () {
-          saveGhConfig(collect());
-          closeModal();
-          toast('GitHub 发布设置已保存');
-        });
-        box.querySelector('#btnTestGh').addEventListener('click', function () {
-          var cfg = collect();
-          var msgEl = box.querySelector('#ghTestMsg');
-          if (!cfg.token) { msgEl.style.color = '#ef4444'; msgEl.textContent = '请先粘贴 Token'; return; }
-          msgEl.style.color = 'var(--mute)';
-          msgEl.textContent = '正在校验权限...';
-          ghFetch(cfg, '/repos/' + cfg.owner + '/' + cfg.repo)
-            .then(function (info) {
-              var canPush = info.permissions && info.permissions.push;
-              msgEl.style.color = canPush ? '#10b981' : '#f59e0b';
-              msgEl.textContent = canPush
-                ? ('✅ 已连接仓库 ' + info.full_name + '（具备推送权限）')
-                : ('⚠ 已连上 ' + info.full_name + '，但当前 Token 缺少写入权限');
-            })
-            .catch(function (err) {
-              msgEl.style.color = '#ef4444';
-              msgEl.textContent = '❌ 检验失败：' + err.message;
-            });
-        });
-      }
-    );
-  }
 
   function ghFetch(cfg, path, opts) {
     opts = opts || {};
@@ -1367,22 +1676,64 @@
       });
   }
 
+  function openSettingsModal() {
+    var g = state.gh;
+    openModal(
+      '<div class="card-h"><span>可选：GitHub 仓库同步配置</span><button type="button" class="btn btn--sm" id="mClose">关闭</button></div>' +
+      '<div class="grid-3">' +
+        '<div class="fg"><label>Owner</label><input class="inp" id="ghOwner" value="' + esc(g.owner) + '" /></div>' +
+        '<div class="fg"><label>Repo</label><input class="inp" id="ghRepo" value="' + esc(g.repo) + '" /></div>' +
+        '<div class="fg"><label>Branch</label><input class="inp" id="ghBranch" value="' + esc(g.branch) + '" /></div>' +
+      '</div>' +
+      '<div class="fg"><label>GitHub Token <span>仅存本地浏览器</span></label><input type="password" class="inp" id="ghToken" value="' + esc(g.token) + '" placeholder="ghp_... 或 github_pat_..." /></div>' +
+      '<div class="fg"><label class="chk"><input type="checkbox" id="ghRem"' + (g.remember ? ' checked' : '') + ' />记住配置</label></div>' +
+      '<div id="ghTestMsg" style="font-size:12px;color:var(--mute);min-height:20px;margin-bottom:12px;"></div>' +
+      '<div style="display:flex;justify-content:space-between;gap:10px;">' +
+        '<button type="button" class="btn" id="btnTestGh">测试仓库写权限</button>' +
+        '<button type="button" class="btn btn--primary" id="btnSaveGh">保存设置</button>' +
+      '</div>',
+      function (box) {
+        box.querySelector('#mClose').addEventListener('click', closeModal);
+        function collect() {
+          return {
+            owner: box.querySelector('#ghOwner').value.trim() || DEFAULT_OWNER,
+            repo: box.querySelector('#ghRepo').value.trim() || DEFAULT_REPO,
+            branch: box.querySelector('#ghBranch').value.trim() || DEFAULT_BRANCH,
+            token: box.querySelector('#ghToken').value.trim(),
+            remember: box.querySelector('#ghRem').checked
+          };
+        }
+        box.querySelector('#btnSaveGh').addEventListener('click', function () {
+          saveGhConfig(collect());
+          closeModal();
+          toast('GitHub 同步设置已保存');
+        });
+        box.querySelector('#btnTestGh').addEventListener('click', function () {
+          var cfg = collect();
+          var msgEl = box.querySelector('#ghTestMsg');
+          if (!cfg.token) { msgEl.style.color = '#ef4444'; msgEl.textContent = '请先粘贴 Token'; return; }
+          msgEl.textContent = '正在校验...';
+          ghFetch(cfg, '/repos/' + cfg.owner + '/' + cfg.repo)
+            .then(function (info) {
+              var canPush = info.permissions && info.permissions.push;
+              msgEl.style.color = canPush ? '#10b981' : '#f59e0b';
+              msgEl.textContent = canPush ? ('✅ 已连接 ' + info.full_name) : '⚠ 缺少写入权限';
+            })
+            .catch(function (err) { msgEl.style.color = '#ef4444'; msgEl.textContent = '❌ ' + err.message; });
+        });
+      }
+    );
+  }
+
   function openPublishModal() {
-    if (!state.gh.token) {
-      toast('请先填写 GitHub 发布 Token');
-      openSettingsModal();
-      return;
-    }
+    if (!state.gh.token) { toast('请先配置可选 GitHub Token'); openSettingsModal(); return; }
     pruneUnusedBlobs();
     var uploadKeys = Object.keys(state.blobs);
     openModal(
-      '<div class="card-h"><span>发布修改到线上 GitHub Pages</span><button type="button" class="btn btn--sm" id="mClose">关闭</button></div>' +
-      '<div class="fg"><label>本次更新说明 Commit Message</label><input class="inp" id="pubMsg" value="cms: 更新作品集内容与版面" /></div>' +
-      '<p style="font-size:12px;color:var(--mute);margin-bottom:12px;">将一次性同步提交：<code>preview/data/studio.json</code>、' + uploadKeys.length + ' 张新上传图片、以及全部生成页面（共 ' + (state.data.works.length + 6) + ' 个静态 HTML）至 <strong>' + esc(state.gh.owner + '/' + state.gh.repo + '@' + state.gh.branch) + '</strong>。</p>' +
-      '<div class="log-box" id="pubLog">等待点击确认开始发布...</div>' +
-      '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">' +
-        '<button type="button" class="btn btn--primary" id="btnDoPublish">确认发布上线</button>' +
-      '</div>',
+      '<div class="card-h"><span>同步到 GitHub Pages</span><button type="button" class="btn btn--sm" id="mClose">关闭</button></div>' +
+      '<div class="fg"><label>Commit Message</label><input class="inp" id="pubMsg" value="cms: 同步作品集内容" /></div>' +
+      '<div class="log-box" id="pubLog">等待确认...</div>' +
+      '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;"><button type="button" class="btn btn--primary" id="btnDoPublish">确认推送</button></div>',
       function (box) {
         box.querySelector('#mClose').addEventListener('click', closeModal);
         var logEl = box.querySelector('#pubLog');
@@ -1391,108 +1742,58 @@
 
         btn.addEventListener('click', function () {
           btn.disabled = true;
-          logEl.textContent = '[1/4] 正在读取远端最新提交...';
+          logEl.textContent = '[1/3] 正在读取远端分支...';
           var cfg = state.gh;
           var basePrefix = '/repos/' + cfg.owner + '/' + cfg.repo;
-          var commitMsg = box.querySelector('#pubMsg').value.trim() || 'cms: update preview portfolio';
-
-          var now = new Date();
-          state.data.version = now.getFullYear() +
-            String(now.getMonth() + 1).padStart(2, '0') +
-            String(now.getDate()).padStart(2, '0') + '-' +
-            String(now.getHours()).padStart(2, '0') +
-            String(now.getMinutes()).padStart(2, '0');
-
+          var commitMsg = box.querySelector('#pubMsg').value.trim() || 'cms: update preview';
           var htmlFiles = window.ZWBuilder.buildFullFiles(state.data);
           var treeEntries = [
             { path: 'preview/data/studio.json', mode: '100644', type: 'blob', content: JSON.stringify(state.data, null, 2) }
           ];
-          Object.keys(htmlFiles).forEach(function (relPath) {
-            treeEntries.push({ path: 'preview/' + relPath, mode: '100644', type: 'blob', content: htmlFiles[relPath] });
+          Object.keys(htmlFiles).forEach(function (rp) {
+            treeEntries.push({ path: 'preview/' + rp, mode: '100644', type: 'blob', content: htmlFiles[rp] });
           });
 
           var headSha = '', baseTreeSha = '';
           ghFetch(cfg, basePrefix + '/git/ref/heads/' + encodeURIComponent(cfg.branch))
-            .then(function (ref) {
-              headSha = ref.object.sha;
-              return ghFetch(cfg, basePrefix + '/git/commits/' + headSha);
-            })
+            .then(function (ref) { headSha = ref.object.sha; return ghFetch(cfg, basePrefix + '/git/commits/' + headSha); })
             .then(function (commit) {
               baseTreeSha = commit.tree.sha;
-              if (!uploadKeys.length) {
-                log('[2/4] 无需上传新图片，准备一次性提交 ' + treeEntries.length + ' 项页面与配置...');
-                return treeEntries;
-              }
-              log('[2/4] 正在上传 ' + uploadKeys.length + ' 张新图片...');
               var chain = Promise.resolve();
               uploadKeys.forEach(function (k, idx) {
                 chain = chain.then(function () {
                   var b64 = String(state.blobs[k]).replace(/^data:[^;]+;base64,/, '');
                   return ghFetch(cfg, basePrefix + '/git/blobs', {
-                    method: 'POST',
-                    body: JSON.stringify({ content: b64, encoding: 'base64' })
+                    method: 'POST', body: JSON.stringify({ content: b64, encoding: 'base64' })
                   }).then(function (b) {
                     treeEntries.push({ path: 'preview/' + k, mode: '100644', type: 'blob', sha: b.sha });
-                    log('  图片上传 ' + (idx + 1) + ' / ' + uploadKeys.length + ' (' + k.split('/').pop() + ')');
+                    log('上传图片 ' + (idx + 1) + '/' + uploadKeys.length);
                   });
                 });
               });
               return chain.then(function () { return treeEntries; });
             })
             .then(function (entries) {
-              log('[3/4] 正在写入 Git Tree 与 Commit...');
+              log('[2/3] 提交 Tree & Commit...');
               return ghFetch(cfg, basePrefix + '/git/trees', {
-                method: 'POST',
-                body: JSON.stringify({ base_tree: baseTreeSha, tree: entries })
+                method: 'POST', body: JSON.stringify({ base_tree: baseTreeSha, tree: entries })
               });
             })
             .then(function (tree) {
               return ghFetch(cfg, basePrefix + '/git/commits', {
-                method: 'POST',
-                body: JSON.stringify({ message: commitMsg, tree: tree.sha, parents: [headSha] })
+                method: 'POST', body: JSON.stringify({ message: commitMsg, tree: tree.sha, parents: [headSha] })
               });
             })
-            .then(function (newCommit) {
+            .then(function (nc) {
               return ghFetch(cfg, basePrefix + '/git/refs/heads/' + encodeURIComponent(cfg.branch), {
-                method: 'PATCH',
-                body: JSON.stringify({ sha: newCommit.sha })
-              }).then(function () { return newCommit.sha; });
+                method: 'PATCH', body: JSON.stringify({ sha: nc.sha })
+              }).then(function () { return nc.sha; });
             })
             .then(function (sha) {
-              log('✅ 已推送提交 ' + sha.slice(0, 7) + ' 至 ' + cfg.branch);
-              state.blobs = {};
-              state.liveHash = computeHash(state.data, {});
-              persistDraft();
-              log('[4/4] 正在等待 GitHub Pages 构建上线（约 15–30 秒）...');
-              var tries = 0;
-              function pollPages() {
-                tries++;
-                setTimeout(function () {
-                  ghFetch(cfg, basePrefix + '/pages/builds/latest').then(function (b) {
-                    if (b.commit === sha && b.status === 'built') {
-                      log('🎉 GitHub Pages 已构建生效！可打开线上网址查看最新修改。');
-                      btn.textContent = '发布完成 ✓';
-                    } else if (b.commit === sha && b.status === 'errored') {
-                      log('⚠ Pages 构建提示错误，请去 GitHub Actions 查看。');
-                      btn.disabled = false;
-                    } else if (tries < 14) {
-                      log('  状态: ' + (b.status || 'building') + '...');
-                      pollPages();
-                    } else {
-                      log('⏳ 仓库提交已完成，GitHub Pages 将在 1 分钟内自动完成同步。');
-                    }
-                  }).catch(function () {
-                    log('✅ 已完成仓库推送！请稍候 30 秒刷新线上站点。');
-                    btn.textContent = '推送成功 ✓';
-                  });
-                }, 3500);
-              }
-              pollPages();
+              log('[3/3] 🎉 已推送 ' + sha.slice(0, 7) + '，GitHub Pages 将在 30 秒内完成构建。');
+              btn.textContent = '推送成功 ✓';
             })
-            .catch(function (err) {
-              log('❌ 发布中止：' + err.message);
-              btn.disabled = false;
-            });
+            .catch(function (err) { log('❌ ' + err.message); btn.disabled = false; });
         });
       }
     );
@@ -1501,20 +1802,16 @@
   /* ------------------------------------------------------------------------
      Global Header Actions
      ------------------------------------------------------------------------ */
-  document.getElementById('btnPreviewDraft').addEventListener('click', function () {
-    persistDraft();
-    window.open('../index.html?draft=1', '_blank');
+  document.getElementById('btnViewSite').addEventListener('click', function () {
+    persistWorkingDraft();
   });
 
-  document.getElementById('btnExportJson').addEventListener('click', function () {
-    if (!state.data) return;
-    var blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json;charset=utf-8' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'studio.json';
-    a.click();
-    toast('已导出 studio.json');
+  document.getElementById('btnSaveApply').addEventListener('click', function () {
+    saveAndApply();
   });
+
+  document.getElementById('btnSnapshots').addEventListener('click', openSnapshotsModal);
+  document.getElementById('btnExportJson').addEventListener('click', openExportModal);
 
   document.getElementById('btnImportJson').addEventListener('click', function () {
     document.getElementById('inpImportJson').click();
@@ -1526,11 +1823,18 @@
     r.onload = function () {
       try {
         var j = JSON.parse(r.result);
-        if (!j.works || !Array.isArray(j.works)) throw new Error('非有效的 studio.json');
-        state.data = j;
-        persistDraft();
-        renderActivePane();
-        toast('已导入 studio.json 到本地草稿');
+        if (j && j.data && Array.isArray(j.data.works)) {
+          state.data = j.data;
+          state.blobs = j.blobs || {};
+        } else if (j && Array.isArray(j.works)) {
+          state.data = j;
+        } else {
+          throw new Error('非有效的 studio.json 或 .zaowu.json 备份文件');
+        }
+        persistWorkingDraft().then(function () {
+          renderActivePane();
+          toast('已导入本地备份（点「保存并生效」生成快照）');
+        });
       } catch (err) { toast('导入失败：' + err.message); }
     };
     r.readAsText(f);
@@ -1538,14 +1842,18 @@
   });
 
   document.getElementById('btnResetDraft').addEventListener('click', function () {
-    if (!confirm('确定放弃所有本地未发布修改，重新同步线上 studio.json 吗？')) return;
-    localStorage.removeItem(DRAFT_KEY);
-    initLoad();
-    toast('已恢复为线上最新版本');
+    if (!confirm('确定放弃当前本地修改，恢复成出厂默认版吗？（历史版本快照仍会保留）')) return;
+    if (IS_LOCAL_SERVER) {
+      apiFetch('/reset', { method: 'POST' })
+        .then(function () { initLoad(); toast('已恢复为默认版本'); })
+        .catch(function (err) { toast('恢复失败：' + err.message); });
+    } else if (window.ZWLocalDB) {
+      window.ZWLocalDB.clearWorkspace().then(function () {
+        initLoad();
+        toast('已恢复为出厂默认版');
+      });
+    }
   });
 
-  document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
-  document.getElementById('btnPublishModal').addEventListener('click', openPublishModal);
-
-  initLoad();
+  boot();
 })();

@@ -193,6 +193,7 @@ def footer_html(data, root):
       </div>
     </div>
   </footer>
+  <script src="{root}assets/localdb.js?v={esc(ver)}" defer></script>
   <script src="{root}assets/builder.js?v={esc(ver)}" defer></script>
   <script src="{root}assets/site.js?v={esc(ver)}" defer></script>
 </body>
@@ -836,6 +837,11 @@ def write_file(rel_path, content):
 def build_all():
     with open(DATA_PATH, encoding='utf-8') as f:
         data = json.load(f)
+
+    seed_path = os.path.join(PREVIEW, 'data', 'studio.seed.json')
+    if not os.path.exists(seed_path):
+        with open(seed_path, 'w', encoding='utf-8') as sf:
+            json.dump(data, sf, ensure_ascii=False, indent=2)
 
     write_file('index.html', build_home_html(data))
     write_file('works/index.html', build_works_index_html(data))

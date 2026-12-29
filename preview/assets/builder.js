@@ -30,8 +30,17 @@
     return root + p;
   }
 
-  function caseHref(root, slug, draftMode) {
-    if (draftMode) return root + 'works/view/index.html?draft=1&slug=' + encodeURIComponent(slug);
+  function isDraftFlag(mode) {
+    return mode === true || mode === 'draft';
+  }
+
+  function navSuffix(mode) {
+    return isDraftFlag(mode) ? '?draft=1' : '';
+  }
+
+  function caseHref(root, slug, mode) {
+    if (isDraftFlag(mode)) return root + 'works/view/index.html?draft=1&slug=' + encodeURIComponent(slug);
+    if (mode === 'local') return root + 'works/view/index.html?slug=' + encodeURIComponent(slug);
     return root + 'works/' + esc(slug) + '/index.html';
   }
 
@@ -73,7 +82,7 @@
     var st = data.studio;
     var ct = data.contact;
     var worksCnt = data.works.length;
-    var q = draftMode ? '?draft=1' : '';
+    var q = navSuffix(draftMode);
     function cur(k) { return active === k ? ' aria-current="page"' : ''; }
 
     var preHtml = isHome ? [
@@ -138,7 +147,7 @@
     var st = data.studio;
     var ct = data.contact;
     var worksCnt = data.works.length;
-    var q = draftMode ? '?draft=1' : '';
+    var q = navSuffix(draftMode);
     return [
       '    <div class="wrap">',
       '      <div class="sec-rule" data-rv></div>',
@@ -195,6 +204,7 @@
     var ver = data.version || '20261226-v7';
     return '  <footer class="ft" id="contact">\n' +
       footerInnerHtml(data, root, false) + '\n  </footer>\n' +
+      '  <script src="' + root + 'assets/localdb.js?v=' + esc(ver) + '" defer></script>\n' +
       '  <script src="' + root + 'assets/builder.js?v=' + esc(ver) + '" defer></script>\n' +
       '  <script src="' + root + 'assets/site.js?v=' + esc(ver) + '" defer></script>\n</body>\n</html>';
   }
@@ -231,7 +241,7 @@
     data.works.forEach(function (w) { wmap[w.slug] = w; });
     var slides = data.heroSlides || [];
     var hm = data.home;
-    var q = draftMode ? '?draft=1' : '';
+    var q = navSuffix(draftMode);
 
     var fbImgs = slides.map(function (s, i) {
       return '        <img class="reel-slide' + (i === 0 ? ' is-on' : '') + '" src="' + esc(rel(root, s.src, blobMap)) + '" alt="' + esc(s.title) + '" data-title="' + esc(s.title) + '" data-sub="' + esc(s.sub) + '" data-href="' + caseHref(root, s.slug, draftMode) + '" />';
@@ -374,7 +384,7 @@
 
   function renderCaseMain(data, w, prevW, nextW, moreList, blobMap, draftMode) {
     var root = '../../';
-    var q = draftMode ? '?draft=1' : '';
+    var q = navSuffix(draftMode);
     var title = w.name;
     var heroSub = w.leadSummary || w.headline;
     var scopeStr = (w.scope || []).join(' / ');
@@ -413,8 +423,8 @@
       return workCardHtml(mw, root, false, blobMap, draftMode);
     }).join('\n');
 
-    var prevHref = draftMode ? (root + 'works/view/index.html?draft=1&slug=' + encodeURIComponent(prevW.slug)) : ('../' + esc(prevW.slug) + '/index.html');
-    var nextHref = draftMode ? (root + 'works/view/index.html?draft=1&slug=' + encodeURIComponent(nextW.slug)) : ('../' + esc(nextW.slug) + '/index.html');
+    var prevHref = caseHref(root, prevW.slug, draftMode);
+    var nextHref = caseHref(root, nextW.slug, draftMode);
 
     return [
       '    <section class="ch-hero">',
@@ -458,7 +468,7 @@
     var root = '../';
     var ab = data.about;
     var ct = data.contact;
-    var q = draftMode ? '?draft=1' : '';
+    var q = navSuffix(draftMode);
 
     var statsHtml = ab.stats.map(function (st) {
       return '          <div class="stat"><b data-count="' + st.num + '" data-suffix="' + esc(st.suffix) + '">' + st.num + esc(st.suffix) + '</b><span>' + esc(st.label) + '</span></div>';
@@ -513,7 +523,7 @@
   function renderServicesMain(data, blobMap, draftMode) {
     var root = '../';
     var sv = data.services;
-    var q = draftMode ? '?draft=1' : '';
+    var q = navSuffix(draftMode);
     var capFrames = sv.capabilities.map(function (c, i) {
       return '              <img class="' + (i === 0 ? 'is-on' : '') + '" data-idx="' + esc(c.num) + '" src="' + esc(rel(root, c.img, blobMap)) + '" alt="' + esc(c.title) + '" loading="eager" />';
     }).join('\n');
@@ -540,7 +550,7 @@
   function renderFaqMain(data, draftMode) {
     var fq = data.faq;
     var ct = data.contact;
-    var q = draftMode ? '?draft=1' : '';
+    var q = navSuffix(draftMode);
     var rows = fq.items.map(function (f, i) {
       return '          <div class="row' + (i === 0 ? ' is-active' : '') + '" data-idx="' + esc(f.num) + '">\n' +
         '            <button type="button" class="row-btn" aria-expanded="' + (i === 0 ? 'true' : 'false') + '"><span class="row-n">(' + esc(f.num) + ')</span><span>' + esc(f.q) + '<span class="row-sub">' + esc(f.en) + '</span></span><span class="pm" aria-hidden="true"></span></button>\n' +
