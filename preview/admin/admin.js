@@ -185,7 +185,7 @@
     });
   }
 
-  function makeUploadPath(prefix, ext) {
+  function makeUploadPath(prefix, ext, folder) {
     var d = new Date();
     var ts = d.getFullYear().toString() +
       String(d.getMonth() + 1).padStart(2, '0') +
@@ -195,7 +195,85 @@
       String(d.getSeconds()).padStart(2, '0');
     var rand = Math.random().toString(36).slice(2, 6);
     var safePrefix = (prefix || 'upload').replace(/[^a-z0-9_-]/gi, '-').toLowerCase();
-    return 'assets/img/uploads/' + safePrefix + '-' + ts + '-' + rand + '.' + ext;
+    var dir = folder || 'assets/img/uploads/';
+    return dir + safePrefix + '-' + ts + '-' + rand + '.' + ext;
+  }
+
+  function isVideoFile(file) {
+    return !!(file && (/^video\//i.test(file.type) || /\.(mp4|webm|mov|m4v|ogg)$/i.test(file.name || '')));
+  }
+
+  function isVideoSlideObj(s) {
+    if (!s) return false;
+    if (s.type === 'video') return true;
+    var raw = String(s.src || '').toLowerCase().split('?')[0];
+    return raw.indexOf('data:video/') === 0 || /\.(mp4|webm|mov|m4v|ogg)$/.test(raw);
+  }
+
+  function processVideoFile(file) {
+    return new Promise(function (resolve, reject) {
+      var extMatch = String(file.name || '').match(/\.(mp4|webm|mov|m4v|ogg)$/i);
+      var ext = extMatch ? extMatch[1].toLowerCase() : (file.type && file.type.indexOf('webm') !== -1 ? 'webm' : 'mp4');
+      var blobUrl = URL.createObjectURL(file);
+      var vid = document.createElement('video');
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.preload = 'metadata';
+
+      var settled = false;
+      var seekFallback = null;
+      function finishWithPoster(posterDataUrl, duration) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(seekFallback);
+        URL.revokeObjectURL(blobUrl);
+        var reader = new FileReader();
+        reader.onerror = function () { reject(new Error('视频文件读取失败')); };
+        reader.onload = function () {
+          resolve({
+            dataUrl: reader.result,
+            posterDataUrl: posterDataUrl || '',
+            ext: ext,
+            duration: duration || 8,
+            sizeMB: (file.size / (1024 * 1024)).toFixed(1)
+          });
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function capture() {
+        clearTimeout(timer);
+        clearTimeout(seekFallback);
+        var posterUrl = '';
+        try {
+          var vw = vid.videoWidth || 1280;
+          var vh = vid.videoHeight || 720;
+          var maxW = 1280;
+          if (vw > maxW) { vh = Math.round(vh * (maxW / vw)); vw = maxW; }
+          var c = document.createElement('canvas');
+          c.width = vw; c.height = vh;
+          c.getContext('2d').drawImage(vid, 0, 0, vw, vh);
+          posterUrl = c.toDataURL('image/jpeg', 0.85);
+        } catch (e) {}
+        var dur = (isFinite(vid.duration) && vid.duration > 0.5) ? Math.min(18, Math.max(4, Math.round(vid.duration))) : 8;
+        finishWithPoster(posterUrl, dur);
+      }
+
+      var timer = setTimeout(function () { finishWithPoster('', 8); }, 3500);
+      vid.addEventListener('error', function () { clearTimeout(timer); finishWithPoster('', 8); });
+      vid.addEventListener('loadeddata', function () {
+        if (isFinite(vid.duration) && vid.duration > 0.5) {
+          try {
+            vid.currentTime = Math.min(0.25, vid.duration * 0.1);
+            seekFallback = setTimeout(capture, 450);
+            return;
+          } catch (e) {}
+        }
+        capture();
+      });
+      vid.addEventListener('seeked', capture);
+      vid.src = blobUrl;
+    });
   }
 
   function bindDropZone(el, handler) {
@@ -404,25 +482,44 @@
     d.works.forEach(function (w) { wmap[w.slug] = w; });
 
     var heroRows = d.heroSlides.map(function (s, idx) {
-      return '<div class="order-row" style="grid-template-columns:36px 96px 1fr 1fr auto;">' +
-        '<span style="color:var(--mute);font-size:12px;">' + String(idx + 1).padStart(2, '0') + '</span>' +
-        '<div style="display:flex;flex-direction:column;gap:4px;">' +
-          '<img src="' + esc(imgSrc(s.src)) + '" style="width:96px;height:56px;border-radius:5px;object-fit:cover;" />' +
-          '<button type="button" class="btn btn--sm" data-pick-btn style="height:24px;font-size:11px;">换图</button>' +
-          '<input type="file" accept="image/*" class="vh-file" data-hero-img="' + idx + '" />' +
+      var isVid = isVideoSlideObj(s);
+      var mediaEl = isVid
+        ? '<video src="' + esc(imgSrc(s.src)) + '"' + (s.poster ? (' poster="' + esc(imgSrc(s.poster)) + '"') : '') + ' muted autoplay loop playsinline style="width:112px;height:64px;border-radius:5px;object-fit:cover;background:#000;"></video>'
+        : '<img src="' + esc(imgSrc(s.src)) + '" style="width:112px;height:64px;border-radius:5px;object-fit:cover;" />';
+
+      return '<div class="order-row" style="grid-template-columns:34px 116px 1fr 1fr auto;align-items:start;gap:12px;">' +
+        '<span style="color:var(--mute);font-size:12px;padding-top:4px;">' + String(idx + 1).padStart(2, '0') + '</span>' +
+        '<div style="display:flex;flex-direction:column;gap:5px;">' +
+          '<div style="position:relative;">' +
+            mediaEl +
+            (isVid ? '<span style="position:absolute;left:5px;top:5px;padding:1px 5px;border-radius:4px;background:rgba(255,66,0,.92);color:#fff;font-size:10px;font-weight:700;letter-spacing:.04em;">VIDEO</span>' : '') +
+          '</div>' +
+          '<button type="button" class="btn btn--sm" data-pick-btn style="height:25px;font-size:11px;">传图 / 传视频</button>' +
+          '<input type="file" accept="image/*,video/mp4,video/webm,video/quicktime,video/x-m4v" class="vh-file" data-hero-img="' + idx + '" />' +
         '</div>' +
         '<div class="fg" style="margin:0;">' +
-          '<label>关联作品 &amp; 标题</label>' +
+          '<label>关联作品 &amp; 展示标题</label>' +
           '<select class="sel" data-hero-slug="' + idx + '">' +
             d.works.map(function (w) {
               return '<option value="' + esc(w.slug) + '"' + (w.slug === s.slug ? ' selected' : '') + '>' + esc(w.name) + '</option>';
             }).join('') +
           '</select>' +
-          '<input class="inp" data-hero-title="' + idx + '" value="' + esc(s.title) + '" placeholder="展示标题" style="margin-top:4px;" />' +
+          '<input class="inp" data-hero-title="' + idx + '" value="' + esc(s.title) + '" placeholder="展示标题" style="margin-top:5px;" />' +
+          '<div style="display:grid;grid-template-columns:84px 1fr;gap:5px;margin-top:5px;">' +
+            '<select class="sel" data-hero-type="' + idx + '" style="font-size:11px;padding:5px 6px;">' +
+              '<option value="image"' + (!isVid ? ' selected' : '') + '>图片</option>' +
+              '<option value="video"' + (isVid ? ' selected' : '') + '>视频</option>' +
+            '</select>' +
+            '<input class="inp" data-hero-src="' + idx + '" value="' + esc(s.src || '') + '" placeholder="资源路径或 https://...mp4 直链" style="font-size:11px;padding:5px 8px;" />' +
+          '</div>' +
         '</div>' +
         '<div class="fg" style="margin:0;">' +
-          '<label>轮播底栏短句</label>' +
+          '<label>轮播底栏短句 &amp; 停留时长(秒)</label>' +
           '<textarea class="txa" data-hero-sub="' + idx + '" style="min-height:62px;">' + esc(s.sub) + '</textarea>' +
+          '<div style="display:flex;align-items:center;gap:6px;margin-top:5px;">' +
+            '<input class="inp" type="number" min="2" max="60" step="1" data-hero-dur="' + idx + '" value="' + esc(s.duration || '') + '" placeholder="' + (isVid ? '自动(默认8秒)' : '默认5.4秒') + '" style="width:128px;font-size:11px;padding:5px 8px;" />' +
+            '<span style="font-size:11px;color:var(--mute);">秒 (留空自动适配)</span>' +
+          '</div>' +
         '</div>' +
         '<div style="display:flex;flex-direction:column;gap:4px;">' +
           '<button type="button" class="btn btn--sm" data-hero-mv="' + idx + ':-1">↑</button>' +
@@ -451,7 +548,7 @@
     }).join('');
 
     root.innerHTML =
-      '<div class="pane-hd"><div><h1>首页编排与核心文案</h1><p>完全对应 4 段首页结构：全屏 Hero 展播 → 工作室宣言 → Selected Work (8 组) → Clients。输入修改立即保存本地，点右上角「保存并生效」生成快照。</p></div></div>' +
+      '<div class="pane-hd"><div><h1>首页编排与核心文案</h1><p>完全对应 4 段首页结构：全屏 Hero 展播（支持图片与 MP4/WebM 视频混播） → 工作室宣言 → Selected Work (8 组) → Clients。</p></div></div>' +
       '<div class="card">' +
         '<div class="card-h">工作室主页文案 <small>对应首页第二段大字与 Clients 区块</small></div>' +
         '<div class="fg"><label>页面 Title <span>&lt;title&gt;</span></label><input class="inp" id="hmTitle" value="' + esc(hm.title) + '" /></div>' +
@@ -464,7 +561,12 @@
         '<div style="border:1px solid var(--line);border-radius:8px;overflow:hidden;">' + (selOrderRows || '<div style="padding:14px;color:var(--mute)">请至少勾选 1 个作品</div>') + '</div>' +
       '</div>' +
       '<div class="card">' +
-        '<div class="card-h"><span>首屏 WebGL 轮播展播 (' + d.heroSlides.length + ' 帧)</span><button type="button" class="btn btn--sm btn--primary" id="btnAddHero">+ 添加轮播帧</button></div>' +
+        '<div class="card-h"><span>首屏 WebGL 轮播展播 (' + d.heroSlides.length + ' 帧 · 图文/视频混播)</span>' +
+          '<div style="display:flex;gap:8px;">' +
+            '<button type="button" class="btn btn--sm" id="btnAddHeroVideo">+ 上传视频帧</button><input type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v" id="inpAddHeroVideo" class="vh-file" />' +
+            '<button type="button" class="btn btn--sm btn--primary" id="btnAddHero">+ 添加轮播帧</button>' +
+          '</div>' +
+        '</div>' +
         '<div style="border:1px solid var(--line);border-radius:8px;overflow:hidden;">' + heroRows + '</div>' +
       '</div>';
 
@@ -521,6 +623,33 @@
         persistWorkingDraft();
       });
     });
+    root.querySelectorAll('[data-hero-type]').forEach(function (sel) {
+      sel.addEventListener('change', function () {
+        var idx = parseInt(sel.getAttribute('data-hero-type'), 10);
+        d.heroSlides[idx].type = sel.value;
+        persistWorkingDraft(); renderHomePane();
+      });
+    });
+    root.querySelectorAll('[data-hero-src]').forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        var idx = parseInt(inp.getAttribute('data-hero-src'), 10);
+        var val = inp.value.trim();
+        d.heroSlides[idx].src = val;
+        if (/\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i.test(val) || /^data:video\//i.test(val)) {
+          d.heroSlides[idx].type = 'video';
+        }
+        persistWorkingDraft(); renderHomePane();
+      });
+    });
+    root.querySelectorAll('[data-hero-dur]').forEach(function (inp) {
+      inp.addEventListener('input', function () {
+        var idx = parseInt(inp.getAttribute('data-hero-dur'), 10);
+        var v = parseFloat(inp.value);
+        if (v > 0) d.heroSlides[idx].duration = v;
+        else delete d.heroSlides[idx].duration;
+        persistWorkingDraft();
+      });
+    });
     root.querySelectorAll('[data-hero-mv]').forEach(function (b) {
       b.addEventListener('click', function () {
         var p = b.getAttribute('data-hero-mv').split(':'), i = +p[0], j = i + (+p[1]);
@@ -536,22 +665,61 @@
         persistWorkingDraft(); renderHomePane();
       });
     });
-    root.querySelectorAll('[data-hero-img]').forEach(function (inp) {
-      inp.addEventListener('change', function () {
-        var f = inp.files && inp.files[0]; if (!f) return;
-        var idx = +inp.getAttribute('data-hero-img');
+    function applyMediaToSlide(idx, f) {
+      if (isVideoFile(f)) {
+        toast('正在解析视频并截取封面帧...', 3000);
+        processVideoFile(f).then(function (res) {
+          var vPath = makeUploadPath('hero-vid-' + d.heroSlides[idx].slug, res.ext, 'assets/media/uploads/');
+          state.blobs[vPath] = res.dataUrl;
+          d.heroSlides[idx].type = 'video';
+          d.heroSlides[idx].src = vPath;
+          d.heroSlides[idx].duration = res.duration;
+          if (res.posterDataUrl) {
+            var pPath = makeUploadPath('hero-poster-' + d.heroSlides[idx].slug, 'jpg', 'assets/img/uploads/');
+            state.blobs[pPath] = res.posterDataUrl;
+            d.heroSlides[idx].poster = pPath;
+          }
+          persistWorkingDraft(); renderHomePane();
+          if (f.size > 20 * 1024 * 1024) {
+            toast('已加入视频帧（' + res.sizeMB + 'MB）；若之后推 GitHub 建议压在 15MB 内更流畅', 4500);
+          } else {
+            toast('已替换 Hero 轮播视频（自动捕获首帧作为封面）');
+          }
+        }).catch(function (err) { toast(err.message); });
+      } else {
         processImageFile(f, { maxW: 1920, ratio: 16 / 9 }).then(function (res) {
           var path = makeUploadPath('hero-' + d.heroSlides[idx].slug, res.ext);
           state.blobs[path] = res.dataUrl;
+          d.heroSlides[idx].type = 'image';
+          delete d.heroSlides[idx].poster;
           d.heroSlides[idx].src = path;
           persistWorkingDraft(); renderHomePane();
           toast('已替换 Hero 首屏视觉图');
         }).catch(function (err) { toast(err.message); });
+      }
+    }
+    root.querySelectorAll('[data-hero-img]').forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        var f = inp.files && inp.files[0]; if (!f) return;
+        applyMediaToSlide(+inp.getAttribute('data-hero-img'), f);
       });
     });
+    var addVidInp = root.querySelector('#inpAddHeroVideo');
+    root.querySelector('#btnAddHeroVideo').addEventListener('click', function () {
+      if (addVidInp) addVidInp.click();
+    });
+    if (addVidInp) {
+      addVidInp.addEventListener('change', function () {
+        var f = addVidInp.files && addVidInp.files[0]; if (!f) return;
+        var w = d.works[0];
+        d.heroSlides.unshift({ slug: w.slug, type: 'video', src: '', poster: w.hero || w.cover, title: w.name, sub: w.desc });
+        applyMediaToSlide(0, f);
+        addVidInp.value = '';
+      });
+    }
     root.querySelector('#btnAddHero').addEventListener('click', function () {
       var w = d.works[0];
-      d.heroSlides.push({ slug: w.slug, src: w.hero || w.cover, title: w.name, sub: w.desc });
+      d.heroSlides.push({ slug: w.slug, type: 'image', src: w.hero || w.cover, title: w.name, sub: w.desc });
       persistWorkingDraft(); renderHomePane();
     });
   }

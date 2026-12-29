@@ -497,17 +497,23 @@
   }
 
   /* ------------------------------------------------------------------------
-     WebGL Hero Chromatic Prism Reel ([data-reel])
+     WebGL Hero Chromatic Prism Reel ([data-reel]) — Supports Images & Videos
      ------------------------------------------------------------------------ */
   var reel = document.querySelector('[data-reel]');
   if (reel) {
     var slideEls = Array.prototype.slice.call(reel.querySelectorAll('.reel-slide'));
-    var slides = slideEls.map(function (s, idx) {
+    var slides = slideEls.map(function (el, idx) {
+      var isVideo = el.tagName === 'VIDEO' || el.getAttribute('data-type') === 'video';
+      var customDur = parseFloat(el.getAttribute('data-duration')) || 0;
       return {
-        src: s.getAttribute('src'),
-        title: s.getAttribute('data-title') || '',
-        sub: s.getAttribute('data-sub') || '',
-        href: s.getAttribute('data-href') || 'works/index.html',
+        el: el,
+        isVideo: isVideo,
+        src: el.getAttribute('src') || '',
+        poster: el.getAttribute('poster') || '',
+        title: el.getAttribute('data-title') || '',
+        sub: el.getAttribute('data-sub') || '',
+        href: el.getAttribute('data-href') || 'works/index.html',
+        customDurMs: customDur > 0 ? Math.round(customDur * 1000) : 0,
         num: (idx + 1 < 10 ? '0' : '') + (idx + 1) + ' / ' + (slideEls.length < 10 ? '0' : '') + slideEls.length
       };
     });
@@ -522,13 +528,53 @@
     var curIdx = 0;
     var nextIdx = 0;
     var isPaused = false;
-    var DURATION = 5400;
     var TRANS_MS = 1000;
     var slideStart = performance.now();
     var transStart = 0;
     var isTransitioning = false;
     var bars = [];
     var inView = true;
+
+    function getSlideDuration(idx) {
+      var s = slides[idx];
+      if (!s) return 5400;
+      if (s.customDurMs > 0) return s.customDurMs;
+      if (s.isVideo && s.el && isFinite(s.el.duration) && s.el.duration > 1.2) {
+        return Math.min(18000, Math.max(5400, Math.round(s.el.duration * 1000)));
+      }
+      return s.isVideo ? 8000 : 5400;
+    }
+
+    function isCrossOriginSrc(u) {
+      if (!u || u.indexOf('data:') === 0 || u.indexOf('blob:') === 0) return false;
+      try {
+        return new URL(u, window.location.href).origin !== window.location.origin;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function syncMediaPlayback() {
+      var needPlay = {};
+      if (!isPaused && inView && !document.hidden) {
+        needPlay[curIdx] = true;
+        if (isTransitioning) needPlay[nextIdx] = true;
+      }
+      slides.forEach(function (s, i) {
+        if (!s.isVideo) return;
+        if (needPlay[i]) {
+          s.el.muted = true;
+          s.el.playsInline = true;
+          s.el.loop = true;
+          if (s.el.paused) {
+            var pr = s.el.play();
+            if (pr && pr.catch) pr.catch(function () {});
+          }
+        } else if (!s.el.paused) {
+          s.el.pause();
+        }
+      });
+    }
 
     if (rBarsWrap) {
       slides.forEach(function (_, i) {
@@ -558,12 +604,13 @@
     }
 
     function syncFallback(idx) {
-      slideEls.forEach(function (img, i) {
-        img.classList.toggle('is-on', i === idx);
+      slideEls.forEach(function (el, i) {
+        el.classList.toggle('is-on', i === idx);
       });
     }
 
-    var gl = null, glProg = null, textures = [], imgDims = [], uLoc = {};
+    var gl = null, glProg = null, glReady = false, textures = [], imgDims = [], uLoc = {};
+    var videoGlBlocked = [];
     var pointerX = 0.5, pointerY = 0.5, targetPX = 0.5, targetPY = 0.5, pointerVel = 0;
 
     if (rCanvas && !reduced && slides.length) {
@@ -571,6 +618,11 @@
         gl = rCanvas.getContext('webgl', { alpha: false, antialias: true, powerPreference: 'high-performance' })
           || rCanvas.getContext('experimental-webgl', { alpha: false });
       } catch (err) { gl = null; }
+    }
+
+    function refreshGlState() {
+      var blocked = !!(videoGlBlocked[curIdx] || (isTransitioning && videoGlBlocked[nextIdx]));
+      reel.classList.toggle('gl-on', !!(gl && glProg && glReady && !blocked));
     }
 
     if (gl) {
@@ -668,15 +720,41 @@
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([14, 14, 14, 255]));
             textures[idx] = tex;
             imgDims[idx] = [1600, 900];
+            videoGlBlocked[idx] = false;
 
-            var im = new Image();
-            im.onload = function () {
-              gl.bindTexture(gl.TEXTURE_2D, tex);
-              gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
-              imgDims[idx] = [im.naturalWidth || 1600, im.naturalHeight || 900];
-              if (idx === 0) reel.classList.add('gl-on');
-            };
-            im.src = s.src;
+            if (s.isVideo) {
+              if (isCrossOriginSrc(s.src)) {
+                videoGlBlocked[idx] = true;
+              }
+              if (s.poster && !isCrossOriginSrc(s.poster)) {
+                var pIm = new Image();
+                pIm.onload = function () {
+                  gl.bindTexture(gl.TEXTURE_2D, tex);
+                  try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pIm); } catch (e) {}
+                  imgDims[idx] = [pIm.naturalWidth || 1600, pIm.naturalHeight || 900];
+                  if (idx === 0) { glReady = true; refreshGlState(); }
+                };
+                pIm.src = s.poster;
+              }
+              var onVidReady = function () {
+                if (s.el.videoWidth && s.el.videoHeight) {
+                  imgDims[idx] = [s.el.videoWidth, s.el.videoHeight];
+                }
+                if (idx === 0) { glReady = true; refreshGlState(); }
+              };
+              s.el.addEventListener('loadeddata', onVidReady);
+              s.el.addEventListener('canplay', onVidReady);
+              if (s.el.readyState >= 2) onVidReady();
+            } else {
+              var im = new Image();
+              im.onload = function () {
+                gl.bindTexture(gl.TEXTURE_2D, tex);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+                imgDims[idx] = [im.naturalWidth || 1600, im.naturalHeight || 900];
+                if (idx === 0) { glReady = true; refreshGlState(); }
+              };
+              im.src = s.src;
+            }
           });
 
           function resizeGL() {
@@ -713,11 +791,18 @@
       isTransitioning = true;
       transStart = performance.now();
       slideStart = transStart;
+      savedProgress = 0;
+      if (slides[idx].isVideo && slides[idx].el.readyState >= 1) {
+        try { slides[idx].el.currentTime = 0; } catch (e) {}
+      }
       applySlideText(slides[idx]);
       syncFallback(idx);
+      syncMediaPlayback();
+      refreshGlState();
       if (!gl) {
         curIdx = idx;
         isTransitioning = false;
+        syncMediaPlayback();
       }
     }
 
@@ -726,7 +811,9 @@
       isPaused = !isPaused;
       reel.classList.toggle('is-paused', isPaused);
       if (cur) cur.classList.toggle('is-paused', isPaused);
-      if (!isPaused) slideStart = performance.now() - (savedProgress * DURATION);
+      var dur = getSlideDuration(isTransitioning ? nextIdx : curIdx);
+      if (!isPaused) slideStart = performance.now() - (savedProgress * dur);
+      syncMediaPlayback();
     }
 
     if (rToggle) {
@@ -743,19 +830,38 @@
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
         inView = entries[0].isIntersecting;
+        syncMediaPlayback();
       }, { threshold: 0.02 }).observe(reel);
     }
+    document.addEventListener('visibilitychange', syncMediaPlayback);
 
     applySlideText(slides[0]);
     syncFallback(0);
+    syncMediaPlayback();
+
+    function syncVideoTexture(idx) {
+      var s = slides[idx];
+      if (!s || !s.isVideo || videoGlBlocked[idx] || s.el.readyState < 2) return;
+      try {
+        gl.bindTexture(gl.TEXTURE_2D, textures[idx]);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s.el);
+        if (s.el.videoWidth && s.el.videoHeight) {
+          imgDims[idx] = [s.el.videoWidth, s.el.videoHeight];
+        }
+      } catch (e) {
+        videoGlBlocked[idx] = true;
+        refreshGlState();
+      }
+    }
 
     (function reelLoop(now) {
       requestAnimationFrame(reelLoop);
       if (document.hidden || !inView || !slides.length) return;
 
       var activeIdx = isTransitioning ? nextIdx : curIdx;
-      var elapsed = isPaused ? savedProgress * DURATION : (now - slideStart);
-      var p = Math.min(1, Math.max(0, elapsed / DURATION));
+      var curDur = getSlideDuration(activeIdx);
+      var elapsed = isPaused ? savedProgress * curDur : (now - slideStart);
+      var p = Math.min(1, Math.max(0, elapsed / curDur));
       if (!isPaused) savedProgress = p;
 
       bars.forEach(function (b, i) {
@@ -775,28 +881,35 @@
             curIdx = nextIdx;
             isTransitioning = false;
             transP = 0;
+            syncMediaPlayback();
+            refreshGlState();
           }
         }
-        pointerX += (targetPX - pointerX) * 0.08;
-        pointerY += (targetPY - pointerY) * 0.08;
-        pointerVel *= 0.92;
+        var blocked = videoGlBlocked[curIdx] || (isTransitioning && videoGlBlocked[nextIdx]);
+        if (!blocked) {
+          syncVideoTexture(curIdx);
+          if (isTransitioning) syncVideoTexture(nextIdx);
+          pointerX += (targetPX - pointerX) * 0.08;
+          pointerY += (targetPY - pointerY) * 0.08;
+          pointerVel *= 0.92;
 
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, textures[curIdx]);
-        gl.uniform1i(uLoc.uTex0, 0);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, textures[curIdx]);
+          gl.uniform1i(uLoc.uTex0, 0);
 
-        gl.activeTexture(gl.TEXTURE1);
-        gl.bindTexture(gl.TEXTURE_2D, textures[nextIdx]);
-        gl.uniform1i(uLoc.uTex1, 1);
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, textures[nextIdx]);
+          gl.uniform1i(uLoc.uTex1, 1);
 
-        gl.uniform2f(uLoc.uRes, rCanvas.width, rCanvas.height);
-        gl.uniform2f(uLoc.uImg0, imgDims[curIdx][0], imgDims[curIdx][1]);
-        gl.uniform2f(uLoc.uImg1, imgDims[nextIdx][0], imgDims[nextIdx][1]);
-        gl.uniform1f(uLoc.uProg, transP);
-        gl.uniform1f(uLoc.uTime, now * 0.001);
-        gl.uniform2f(uLoc.uMouse, pointerX, pointerY);
-        gl.uniform1f(uLoc.uVel, pointerVel);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          gl.uniform2f(uLoc.uRes, rCanvas.width, rCanvas.height);
+          gl.uniform2f(uLoc.uImg0, imgDims[curIdx][0], imgDims[curIdx][1]);
+          gl.uniform2f(uLoc.uImg1, imgDims[nextIdx][0], imgDims[nextIdx][1]);
+          gl.uniform1f(uLoc.uProg, transP);
+          gl.uniform1f(uLoc.uTime, now * 0.001);
+          gl.uniform2f(uLoc.uMouse, pointerX, pointerY);
+          gl.uniform1f(uLoc.uVel, pointerVel);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
       }
     })(performance.now());
   }

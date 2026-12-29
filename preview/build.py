@@ -226,15 +226,36 @@ def logos_marquee_html(data, root):
       </div>'''
 
 
+def is_video_slide(s):
+    if s.get('type') == 'video':
+        return True
+    src = str(s.get('src', '')).lower().split('?', 1)[0]
+    return src.startswith('data:video/') or src.endswith(('.mp4', '.webm', '.mov', '.m4v', '.ogg'))
+
+
 def build_home_html(data):
     wmap = {w['slug']: w for w in data['works']}
     slides = data['heroSlides']
     hm = data['home']
-    fb_imgs = '\n'.join(
-        f'        <img class="reel-slide{" is-on" if i == 0 else ""}" src="{esc(s["src"])}" alt="{esc(s["title"])}" '
-        f'data-title="{esc(s["title"])}" data-sub="{esc(s["sub"])}" data-href="works/{esc(s["slug"])}/index.html" />'
-        for i, s in enumerate(slides)
-    )
+    fb_list = []
+    for i, s in enumerate(slides):
+        on_cls = ' is-on' if i == 0 else ''
+        dur_attr = f' data-duration="{esc(s["duration"])}"' if s.get('duration') else ''
+        href = f'works/{esc(s["slug"])}/index.html'
+        src_url = rel('./', s['src'])
+        if is_video_slide(s):
+            poster_attr = f' poster="{esc(rel("./", s["poster"]))}"' if s.get('poster') else ''
+            auto_attr = ' autoplay' if i == 0 else ''
+            fb_list.append(
+                f'        <video class="reel-slide{on_cls}" src="{esc(src_url)}"{poster_attr} muted playsinline loop preload="metadata"{auto_attr} '
+                f'data-type="video" data-title="{esc(s["title"])}" data-sub="{esc(s["sub"])}" data-href="{href}"{dur_attr}></video>'
+            )
+        else:
+            fb_list.append(
+                f'        <img class="reel-slide{on_cls}" src="{esc(src_url)}" alt="{esc(s["title"])}" '
+                f'data-type="image" data-title="{esc(s["title"])}" data-sub="{esc(s["sub"])}" data-href="{href}"{dur_attr} />'
+            )
+    fb_imgs = '\n'.join(fb_list)
     first_slide = slides[0] if slides else {'slug': 'dao-cheng', 'title': '', 'sub': ''}
     selected_cards = '\n'.join(
         work_card_html(wmap[slug], './')
@@ -866,7 +887,7 @@ def build_all():
         if os.sep + 'admin' + os.sep in fpath:
             continue
         txt = open(fpath, encoding='utf-8').read()
-        for m in re.finditer(r'(?:src|href)="([^"]+)"', txt):
+        for m in re.finditer(r'(?:src|href|poster)="([^"]+)"', txt):
             u = m.group(1)
             if u.startswith(('http', '#', 'mailto:', 'tel:', 'javascript:', 'data:')):
                 continue

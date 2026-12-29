@@ -334,10 +334,10 @@ class LocalPrototypeHandler(http.server.BaseHTTPRequestHandler):
             if not user:
                 return
             try:
-                body = self.read_json()
+                body = self.read_json(limit=64 * 1024 * 1024)
                 rel_p = str(body.get('path', '')).strip().lstrip('/')
                 data_url = str(body.get('dataUrl', ''))
-                if not re.match(r'^assets/img/uploads/[a-z0-9_.-]+\.(png|jpg|jpeg|webp)$', rel_p, re.I):
+                if not re.match(r'^assets/(?:img|media)/uploads/[a-z0-9_.-]+\.(png|jpg|jpeg|webp|mp4|webm|mov|m4v)$', rel_p, re.I):
                     return self.send_json(400, {'error': '非法上传路径'})
                 if ',' not in data_url:
                     return self.send_json(400, {'error': '无效图片数据'})
