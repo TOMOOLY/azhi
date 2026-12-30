@@ -496,7 +496,9 @@ ul, ol { list-style: none; }
 .ft-v .copy small { font-size: 10px; color: var(--mute); border: 1px solid var(--line2); border-radius: 999px; padding: 1px 7px; transition: all .25s; letter-spacing: .04em; }
 .ft-v .copy:hover small { color: #fff; border-color: #fff; }
 .ft-v .copy.is-copied small { background: var(--accent); border-color: var(--accent); color: #fff; }
-.ft-bottom { margin-top: 48px; color: var(--mute2); font-size: 15px; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.ft-bottom { margin-top: 48px; color: var(--mute2); font-size: 15px; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: baseline; }
+.ft-cv { color: rgba(255,255,255,.32); font-size: 12px; letter-spacing: .04em; margin-left: 10px; transition: color .25s; }
+.ft-cv:hover { color: rgba(255,255,255,.78); }
 @media (max-width: 767px) {
   .ft-grid { grid-template-columns: 1fr; gap: 40px; }
   .ft-cols { row-gap: 36px; }

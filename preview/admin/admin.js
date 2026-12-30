@@ -1426,7 +1426,7 @@
         '<div class="card-h">About 关于页主文案、个人简介与数字指标</div>' +
         '<div class="fg"><label>About 页大标题</label><textarea class="txa" id="abIntro">' + esc(ab.introStatement) + '</textarea></div>' +
         '<div class="fg"><label>Principal 个人简介（每行一段）</label><textarea class="txa" id="abBio" style="min-height:90px;">' + esc(ab.bioParagraphs.map(function (p) { return p.replace(/<[^>]+>/g, ''); }).join('\n')) + '</textarea></div>' +
-        '<div class="fg"><label>Join Us 说明文案</label><input class="inp" id="abJoin" value="' + esc(ab.joinCopy) + '" /></div>' +
+        '<div class="fg"><label>项目合作邀约导语 <span>About 页底栏 Start a Project</span></label><input class="inp" id="abJoin" value="' + esc(ab.joinCopy) + '" /></div>' +
         '<div class="fg"><label>4 项数字战绩（数字 / 后缀 / 标签）</label>' + statsHtml + '</div>' +
       '</div>' +
       '<div class="card">' +

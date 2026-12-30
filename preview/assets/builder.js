@@ -113,7 +113,7 @@
       '        <a href="' + root + 'works/index.html' + q + '"' + cur('works') + ' data-pt="WORK">WORK</a>',
       '        <a href="' + root + 'services/index.html' + q + '"' + cur('services') + ' data-pt="SERVICES">SERVICES</a>',
       '        <a href="' + root + 'about/index.html' + q + '"' + cur('about') + ' data-pt="ABOUT">ABOUT</a>',
-      '        <a href="' + root + '../job.html">RESUME ↗</a>',
+      '        <a href="' + root + 'faq/index.html' + q + '"' + cur('faq') + ' data-pt="FAQ">FAQ</a>',
       '      </nav>',
       '      <button type="button" class="hd-burger" data-nav-toggle aria-expanded="false" aria-label="打开菜单"><span></span><span></span></button>',
       '    </div>',
@@ -133,7 +133,7 @@
       '      <a href="' + root + 'services/index.html' + q + '" data-pt="SERVICES"><span>SERVICES <small>03</small></span></a>',
       '      <a href="' + root + 'about/index.html' + q + '" data-pt="ABOUT"><span>ABOUT <small>04</small></span></a>',
       '      <a href="' + root + 'faq/index.html' + q + '" data-pt="FAQ"><span>FAQ <small>05</small></span></a>',
-      '      <a href="' + root + '../job.html"><span>RESUME ↗ <small>06</small></span></a>',
+      '      <a href="#contact" data-close><span>CONTACT <small>06</small></span></a>',
       '    </nav>',
       '    <div class="wrap menu-foot">',
       '      <div><p>Contact us</p><p><a href="tel:+86' + esc(ct.phoneRaw) + '">' + esc(ct.phoneDisplay) + '</a></p></div>',
@@ -158,7 +158,7 @@
       '            <p class="ft-lead" data-rv>' + esc(ct.lead) + '</p>',
       '            <div class="ft-sublinks" data-rv>',
       '              <a class="ul" href="' + root + 'faq/index.html' + q + '" data-pt="FAQ">合作与交付 FAQ →</a>',
-      '              <a class="ul" href="' + root + '../job.html">个人求职履历 RESUME ↗</a>',
+      '              <a class="ul" href="' + root + 'services/index.html' + q + '" data-pt="SERVICES">全案服务与流程 →</a>',
       '            </div>',
       '          </div>',
       '        </div>',
@@ -192,7 +192,7 @@
       '          </div>',
       '          <div class="ft-bottom">',
       '            <span>' + esc(st.footerCopyright) + '</span>',
-      '            <span>' + esc(st.footerLocation) + '</span>',
+      '            <span>' + esc(st.footerLocation) + ' · <a class="ft-cv" href="' + root + '../job.html">Resume</a></span>',
       '          </div>',
       '        </div>',
       '      </div>',
@@ -532,7 +532,7 @@
       '    <section class="sec"><div class="wrap"><div class="sec-rule" data-rv></div><div class="sec-hd sec-hd--tight"><h2 class="sec-t" data-rv>Principal</h2><div class="prose" data-rv>' + ab.bioParagraphs.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div></div><div class="split" data-split-list data-collapsible><div class="split-l"><div class="split-frame" data-rv>\n' + discFrames + '\n<span class="split-frame-tag">' + esc(firstD.num + ' · ' + firstD.en) + '</span></div></div><div class="rows" data-rv>\n' + discRows + '\n</div></div></div></section>',
       '    <section class="sec"><div class="wrap"><div class="sec-rule" data-rv></div><div class="sec-hd sec-hd--tight"><h2 class="sec-t" data-rv>Clients</h2><div class="dir" data-rv><div><h3>Food &amp; Catering</h3><ul>' + dirList(catering) + '</ul></div><div><h3>Tea, Coffee &amp; Bakery</h3><ul>' + dirList(tea) + '</ul></div><div><h3>Lifestyle &amp; Beauty</h3><ul>' + dirList(space) + '</ul></div><div><h3>Custom Lettering</h3><ul><li><a href="../works/index.html' + q + '#lettering">全部商业定制标准字形 (' + data.lettering.length + ') ↗</a></li><li><a href="../works/index.html' + q + '#marks">全部品牌标志印记集 (' + data.marks.length + ') ↗</a></li></ul></div></div></div></div>\n' + logosMarqueeHtml(data, root, blobMap) + '\n</section>',
       '    <section class="sec"><div class="wrap"><div class="sec-rule" data-rv></div><div class="split" data-split-list data-collapsible><div class="split-l"><h2 class="sec-t" data-rv>Timeline</h2><div class="split-frame" data-rv>\n' + msFrames + '\n<span class="split-frame-tag">' + esc(firstM.year + ' · ' + firstM.en) + '</span></div></div><div class="rows" data-rv>\n' + msRows + '\n</div></div></div></section>',
-      '    <section class="sec"><div class="wrap"><div class="sec-rule" data-rv></div><div class="join"><h2 class="sec-t" data-rv>Join Us</h2><div class="join-links" data-rv><p class="prose" style="margin-bottom:14px;">' + esc(ab.joinCopy) + '</p><a class="ul" href="mailto:' + esc(ct.email) + '">' + esc(ct.email) + '</a><a class="ul" href="tel:+86' + esc(ct.phoneRaw) + '">+86 ' + esc(ct.phoneDisplay) + '</a><a class="ul" href="../../job.html">进入个人求职详版简历 RESUME ↗</a></div></div></div></section>'
+      '    <section class="sec"><div class="wrap"><div class="sec-rule" data-rv></div><div class="join"><h2 class="sec-t" data-rv>Start a Project</h2><div class="join-links" data-rv><p class="prose" style="margin-bottom:14px;">' + esc(ab.joinCopy) + '</p><a class="ul" href="mailto:' + esc(ct.email) + '">' + esc(ct.email) + '</a><a class="ul" href="tel:+86' + esc(ct.phoneRaw) + '">+86 ' + esc(ct.phoneDisplay) + '</a><a class="ul" href="../services/index.html' + q + '" data-pt="SERVICES">全案服务体系与流程 →</a></div></div></div></section>'
     ].join('\n');
   }
 

@@ -6,6 +6,7 @@
     <title>石强强 · 品牌视觉架构师 · 作品集</title>
     <meta name="description" content="石强强，品牌视觉架构师，2015 年入行。专注餐饮行业垂直解决方案：品牌全案、字体、空间到印刷落地，全链路交付。" />
     <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23000'/><text x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='16' fill='%23c6ff3d'>S</text></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -363,6 +364,48 @@
         .x-case__stage[aria-busy="true"]::after { animation: none; opacity: .6; }
         .x-mag, .x-mag.is-mag { translate: none !important; }
       }
+
+      /* standalone employer positioning + print resume */
+      .x-role-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin-top: 28px; background: var(--x-line); border: 1px solid var(--x-line); }
+      .x-role-cell { background: var(--x-bg); padding: 18px 20px; display: grid; gap: 6px; align-content: start; }
+      .x-role-cell b { font-size: 15px; font-weight: 500; line-height: 1.55; color: var(--x-ink); }
+      .x-exp li { align-items: start; }
+      .x-exp__body { min-width: 0; }
+      .x-exp .x-exp__desc { margin-top: 8px; font-size: 14px; line-height: 1.72; color: var(--x-dim); text-align: left; max-width: 60ch; }
+      .x-exp__role { white-space: nowrap; }
+      .x-contact__grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr); gap: 28px 36px; align-items: start; }
+      .x-contact__grid .x-plain b { font-size: clamp(18px, 1.85vw, 28px); white-space: nowrap; }
+      .x-contact__grid .x-btns { grid-column: 1 / -1; margin-top: 6px; }
+      button.x-plain { background: transparent; padding: 0; text-align: left; color: inherit; justify-items: start; }
+      @media (max-width: 960px) { .x-contact__grid { grid-template-columns: 1fr; } .x-contact__grid .x-plain b { white-space: normal; } }
+      @media (max-width: 820px) { .x-role-grid { grid-template-columns: 1fr; } .x-exp__role { white-space: normal; } }
+      @media print {
+        @page { size: A4; margin: 14mm 15mm; }
+        :root { --x-bg: #ffffff; --x-raise: #f6f6f7; --x-ink: #111111; --x-dim: #52525b; --x-line: rgba(17, 17, 17, .16); --x-green: #0a7f46; --x-pink: #b91c5c; }
+        html, body { background: #ffffff !important; color: #111111 !important; overflow: visible !important; height: auto !important; font-size: 10.5pt; }
+        .x-site { width: 100% !important; margin: 0 !important; overflow: visible !important; }
+        .x-wrap { padding-inline: 0 !important; }
+        .x-pre, .x-bar, .x-cursor, .x-ring, .x-hero canvas, .x-hero::after, .x-marquees, .x-numeral, .x-hs__foot, .x-hs__num, .x-case, .x-toast, .x-btns, .x-row__pv, .x-foot__row a[href="#top"], .x-skip, .x-hero__cta { display: none !important; }
+        .js .x-rv, .js .x-fade, .js .x-ch, .x-rv, .x-fade { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+        .x-hero { min-height: 0 !important; padding-block: 6px 22px !important; border-bottom: 1px solid var(--x-line); }
+        .x-status { background: #ecfdf5 !important; color: #0a7f46 !important; border: 1px solid #0a7f46; padding: 0 12px; min-height: 28px; font-size: 12px; }
+        .x-status i { background: #0a7f46 !important; animation: none !important; }
+        .x-giant { font-size: 50px !important; line-height: .9 !important; margin-top: 12px !important; }
+        .x-line--pink { padding-left: 0 !important; }
+        .x-hero__row { grid-template-columns: auto 1fr !important; margin-top: 16px !important; }
+        .x-cn { font-size: 30px !important; }
+        .x-sec { padding-block: 24px 0 !important; }
+        .x-h2 { font-size: 30px !important; }
+        .x-hs { overflow: visible !important; }
+        .x-hs__pin { position: static !important; height: auto !important; overflow: visible !important; padding-block: 0 !important; }
+        .x-hs__track { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; width: auto !important; transform: none !important; padding-inline: 0 !important; }
+        .x-card { width: auto !important; min-width: 0 !important; break-inside: avoid; page-break-inside: avoid; }
+        .x-exp li, .x-role-cell, .x-count { break-inside: avoid; page-break-inside: avoid; border-color: #d4d4d8 !important; }
+        .x-count:nth-child(2) { background: #ecfdf5 !important; color: #111111 !important; border: 1px solid #0a7f46 !important; }
+        .x-big { font-size: 34px !important; color: #111111 !important; margin-top: 10px !important; }
+        .x-foot { margin-top: 24px !important; padding-top: 12px; border-top: 1px solid var(--x-line); }
+        .x-foot__name { font-size: 28px !important; color: #111111 !important; }
+      }
     </style>
   </head>
   <body>
@@ -406,7 +449,7 @@
           <section class="x-hero" id="x-hero" aria-labelledby="hero-h">
             <canvas id="x-shader" aria-hidden="true"></canvas>
             <div class="x-hero__inner x-wrap">
-              <p class="x-status"><i aria-hidden="true"></i>Open to work · 上海</p>
+              <p class="x-status"><i aria-hidden="true"></i>Open to Full-Time · 上海 · 品牌视觉主管 / 资深品牌设计师</p>
               <h1 class="x-giant" id="hero-h" aria-label="石强强 Shi Qiangqiang，品牌视觉架构师">
                 <span class="x-line" data-split aria-hidden="true">SHI QIANG</span>
                 <span class="x-line x-line--pink" data-split aria-hidden="true">QIANG</span>
@@ -414,8 +457,8 @@
               <div class="x-hero__row">
                 <p class="x-cn x-glitch x-glitch--loop" data-text="石强强" aria-hidden="true">石强强</p>
                 <p class="x-hero__sub">
-                  <b>品牌视觉架构师 Brand Visual Architect</b>
-                  2015 年入行，专注餐饮行业垂直解决方案<br /><span>品牌全案 / 字体 / 空间 / 印刷落地，全链路交付</span>
+                  <b>资深品牌设计师 · 品牌视觉主管</b>
+                  2015 年入行，10 年餐饮与消费品牌全案实战 · 寻求全职岗位<br /><span>策略定位 / 超级符号 / 字体定制 / 空间导视 / 印刷落地</span>
                 </p>
                 <div class="x-hero__cta">
                   <p class="x-motif" aria-label="作品集符号：加减乘除等于无穷">+-×÷=∞</p>
@@ -618,10 +661,16 @@
             </div>
             <div class="x-about">
               <div>
-                <p class="x-lead x-lines">品牌视觉架构师，2015 年起一线设计，十年经验。专注餐饮行业垂直解决方案：从策略定位、超级符号、品牌字体，到门店空间与印刷落地，全链路交付。</p>
+                <p class="x-lead x-lines">资深品牌设计师 / 品牌视觉主管，2015 年起一线设计实战，十年专注餐饮连锁与新消费品牌。擅长从策略定位、超级符号与字形定制，推进至包装工艺、印前打样及终端门店导视落地。</p>
                 <ul class="x-skills x-rv" style="--d:1" aria-label="擅长">
-                  <li>品牌设计</li><li>字体设计</li><li>平面设计</li><li>IP设计</li><li>插画设计</li>
+                  <li>品牌设计</li><li>字体设计</li><li>平面设计</li><li>IP设计</li><li>插画设计</li><li>包装工艺</li><li>空间导视</li>
                 </ul>
+                <div class="x-role-grid x-rv" style="--d:2" aria-label="求职意向与职责匹配">
+                  <div class="x-role-cell"><span class="x-label">期望岗位 Target Roles</span><b>品牌视觉主管 / 资深品牌设计师 / 品牌平面经理</b></div>
+                  <div class="x-role-cell"><span class="x-label">意向领域 Domain Focus</span><b>餐饮连锁品牌 / 新消费食品茶饮 / 一线品牌设计机构</b></div>
+                  <div class="x-role-cell"><span class="x-label">到岗与城市 Availability</span><b>可全职到岗 · 意向上海及长三角地区（欢迎现场面试）</b></div>
+                  <div class="x-role-cell"><span class="x-label">团队协同 Collaboration</span><b>具备 4 年设计主管经验，可独立全案亦能统筹平面、插画与印厂落地</b></div>
+                </div>
               </div>
               <dl class="x-soft x-rv" style="--d:2" aria-label="软件">
                 <div><dt>平面</dt><dd>PS <span>/</span> AI <span>/</span> ID <span>/</span> LR</dd></div>
@@ -638,12 +687,12 @@
               <p class="x-label x-num">2015 — 2025 · 十年一线</p>
             </div>
             <ol class="x-exp">
-              <li class="x-rv"><time class="x-when x-num" datetime="2021-04/2025-03">2021.04 — 2025.03</time><h3>上海聿言室内设计工程有限公司</h3><p>主管设计师</p></li>
-              <li class="x-rv" style="--d:1"><time class="x-when x-num" datetime="2017-05/2021-03">2017.05 — 2021.03</time><h3>上海华墨展览服务有限公司</h3><p>平面设计师</p></li>
-              <li class="x-rv" style="--d:2"><time class="x-when x-num" datetime="2016-03/2017-04">2016.03 — 2017.04</time><h3>河南红马广告有限公司</h3><p>平面设计</p></li>
-              <li class="x-rv" style="--d:3"><time class="x-when x-num" datetime="2015-07/2016-03">2015.07 — 2016.03</time><h3>河南中美有机农业有限公司</h3><p>平面设计专员</p></li>
-              <li class="x-rv is-edu" style="--d:4"><span class="x-when">教育 Education</span><h3>郑州大学（网络教育）</h3><p>计算机网络技术</p></li>
-              <li class="x-rv is-edu" style="--d:5"><span class="x-when">教育 Education</span><h3>河南新华电脑学院（中专）</h3><p>广告设计与制作</p></li>
+              <li class="x-rv"><time class="x-when x-num" datetime="2021-04/2025-03">2021.04 — 2025.03</time><div class="x-exp__body"><h3>上海聿言室内设计工程有限公司</h3><p class="x-exp__desc">主导餐饮与商业连锁客户的品牌视觉全案及空间导视协同落地；统筹标志系统、定制标准字、IP 角色绘本及门店门头、灯箱与实体物料交付，把控从策略提案到打样施工的全流程视觉品质。</p></div><p class="x-exp__role">主管设计师</p></li>
+              <li class="x-rv" style="--d:1"><time class="x-when x-num" datetime="2017-05/2021-03">2017.05 — 2021.03</time><div class="x-exp__body"><h3>上海华墨展览服务有限公司</h3><p class="x-exp__desc">负责大型商业展会主视觉系统规划、展馆空间导视、招商手册及线下宣传印刷物料设计，并行推进多项目标准化视觉延展与印厂跟色落地。</p></div><p class="x-exp__role">平面设计师</p></li>
+              <li class="x-rv" style="--d:2"><time class="x-when x-num" datetime="2016-03/2017-04">2016.03 — 2017.04</time><div class="x-exp__body"><h3>河南红马广告有限公司</h3><p class="x-exp__desc">承接商业品牌 VI 基础应用、宣传画册、海报及线下实体门头、包材平面执行与印前完稿输出。</p></div><p class="x-exp__role">平面设计</p></li>
+              <li class="x-rv" style="--d:3"><time class="x-when x-num" datetime="2015-07/2016-03">2015.07 — 2016.03</time><div class="x-exp__body"><h3>河南中美有机农业有限公司</h3><p class="x-exp__desc">负责企业自有农产品包装盒型版式、产品手册及日常渠道推广平面物料视觉设计。</p></div><p class="x-exp__role">平面设计专员</p></li>
+              <li class="x-rv is-edu" style="--d:4"><span class="x-when">教育 Education</span><div class="x-exp__body"><h3>郑州大学（网络教育）</h3></div><p class="x-exp__role">计算机网络技术</p></li>
+              <li class="x-rv is-edu" style="--d:5"><span class="x-when">教育 Education</span><div class="x-exp__body"><h3>河南新华电脑学院（中专）</h3></div><p class="x-exp__role">广告设计与制作</p></li>
             </ol>
           </section>
 
@@ -656,15 +705,18 @@
           </section>
 
           <section class="x-contact x-wrap" id="contact" aria-labelledby="contact-h">
-            <h2 class="x-label" id="contact-h">在招品牌视觉设计？邮件约面试，或索取完整作品集</h2>
+            <h2 class="x-label" id="contact-h">正在招聘资深品牌设计师 / 品牌视觉主管？欢迎随时约面</h2>
             <a class="x-big x-glitch" data-text="Let's work" href="mailto:shiqiangqiang96@163.com?subject=面试邀约%20—%20石强强">Let's work<span class="x-arrow" aria-hidden="true">→</span></a>
             <div class="x-contact__grid">
-              <a class="x-plain" href="mailto:shiqiangqiang96@163.com"><span class="x-label">邮箱</span><b>shiqiangqiang96@163.com</b></a>
-              <a class="x-plain" href="tel:+8617621419257"><span class="x-label">电话</span><b class="x-num">176 2141 9257</b></a>
+              <a class="x-plain" href="mailto:shiqiangqiang96@163.com"><span class="x-label">邮箱 Email</span><b>shiqiangqiang96@163.com</b></a>
+              <a class="x-plain" href="tel:+8617621419257"><span class="x-label">电话 Phone</span><b class="x-num">176 2141 9257</b></a>
+              <button class="x-plain" type="button" data-copy="sqq403766527" data-copy-label="微信号"><span class="x-label">微信 WeChat（点击复制）</span><b>sqq403766527</b></button>
               <div class="x-btns">
                 <a class="x-btn" href="mailto:shiqiangqiang96@163.com?subject=面试邀约%20—%20石强强">邮件约面试</a>
-                <a class="x-btn x-btn--ghost" href="mailto:shiqiangqiang96@163.com?subject=索取完整作品集%20—%20石强强">索取作品集</a>
-                <button class="x-btn x-btn--ghost x-copy" type="button" data-copy="shiqiangqiang96@163.com">复制邮箱</button>
+                <button class="x-btn x-btn--ghost" type="button" id="x-print-btn">导出 / 打印简历 (PDF)</button>
+                <button class="x-btn x-btn--ghost x-copy" type="button" data-copy="sqq403766527" data-copy-label="微信号">复制微信号</button>
+                <button class="x-btn x-btn--ghost x-copy" type="button" data-copy="shiqiangqiang96@163.com" data-copy-label="邮箱">复制邮箱</button>
+                <button class="x-btn x-btn--ghost x-copy" type="button" data-copy="17621419257" data-copy-label="电话">复制电话</button>
               </div>
             </div>
           </section>
@@ -1232,13 +1284,14 @@
           var r = csStage.getBoundingClientRect(); csStage.classList.toggle("is-left", e.clientX < r.left + r.width / 3);
         });
 
-        /* copy email + toast */
+        /* copy contact + print toast */
         var toast = $("#x-toast"), toastT = 0;
         function showToast(msg) { toast.textContent = msg; toast.classList.add("is-on"); clearTimeout(toastT); toastT = setTimeout(function () { toast.classList.remove("is-on"); }, 2400); }
         $$("[data-copy]").forEach(function (b) {
           b.addEventListener("click", function () {
             var v = b.getAttribute("data-copy");
-            var ok = function () { showToast("邮箱已复制：" + v); };
+            var label = b.getAttribute("data-copy-label") || "内容";
+            var ok = function () { showToast(label + "已复制：" + v); };
             var legacy = function () {
               var ta = doc.createElement("textarea"), r = false;
               ta.value = v; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
@@ -1250,6 +1303,8 @@
             if (navigator.clipboard && W.isSecureContext) navigator.clipboard.writeText(v).then(ok, legacy); else legacy();
           });
         });
+        var printBtn = $("#x-print-btn");
+        if (printBtn) printBtn.addEventListener("click", function () { W.print(); });
 
         /* LET'S WORK: letters stretch as the section scrolls in, and bulge around the pointer */
         var stWrap = doc.createElement("span"), stL = [], contactSec = $("#contact");

@@ -97,7 +97,7 @@ def chrome_top(data, root, active, is_home=False):
         <a href="{root}works/index.html"{cur('works')} data-pt="WORK">WORK</a>
         <a href="{root}services/index.html"{cur('services')} data-pt="SERVICES">SERVICES</a>
         <a href="{root}about/index.html"{cur('about')} data-pt="ABOUT">ABOUT</a>
-        <a href="{root}../job.html">RESUME ↗</a>
+        <a href="{root}faq/index.html"{cur('faq')} data-pt="FAQ">FAQ</a>
       </nav>
       <button type="button" class="hd-burger" data-nav-toggle aria-expanded="false" aria-label="打开菜单">
         <span></span><span></span>
@@ -120,7 +120,7 @@ def chrome_top(data, root, active, is_home=False):
       <a href="{root}services/index.html" data-pt="SERVICES"><span>SERVICES <small>03</small></span></a>
       <a href="{root}about/index.html" data-pt="ABOUT"><span>ABOUT <small>04</small></span></a>
       <a href="{root}faq/index.html" data-pt="FAQ"><span>FAQ <small>05</small></span></a>
-      <a href="{root}../job.html"><span>RESUME ↗ <small>06</small></span></a>
+      <a href="#contact"><span>CONTACT <small>06</small></span></a>
     </nav>
     <div class="wrap menu-foot">
       <div>
@@ -150,7 +150,7 @@ def footer_html(data, root):
             <p class="ft-lead" data-rv>{esc(ct['lead'])}</p>
             <div class="ft-sublinks" data-rv>
               <a class="ul" href="{root}faq/index.html" data-pt="FAQ">合作与交付 FAQ →</a>
-              <a class="ul" href="{root}../job.html">个人求职履历 RESUME ↗</a>
+              <a class="ul" href="{root}services/index.html" data-pt="SERVICES">全案服务与流程 →</a>
             </div>
           </div>
         </div>
@@ -187,7 +187,7 @@ def footer_html(data, root):
           </div>
           <div class="ft-bottom">
             <span>{esc(st['footerCopyright'])}</span>
-            <span>{esc(st['footerLocation'])}</span>
+            <span>{esc(st['footerLocation'])} <a class="ft-cv" href="{root}../job.html">Resume</a></span>
           </div>
         </div>
       </div>
@@ -682,12 +682,12 @@ def build_about_html(data):
       <div class="wrap">
         <div class="sec-rule" data-rv></div>
         <div class="join">
-          <h2 class="sec-t" data-rv>Join Us</h2>
+          <h2 class="sec-t" data-rv>Start a Project</h2>
           <div class="join-links" data-rv>
             <p class="prose" style="margin-bottom:14px;">{esc(ab['joinCopy'])}</p>
             <a class="ul" href="mailto:{esc(ct['email'])}">{esc(ct['email'])}</a>
             <a class="ul" href="tel:+86{esc(ct['phoneRaw'])}">+86 {esc(ct['phoneDisplay'])}</a>
-            <a class="ul" href="../../job.html">进入个人求职详版简历 RESUME ↗</a>
+            <a class="ul" href="../services/index.html" data-pt="SERVICES">全案服务体系与流程 →</a>
           </div>
         </div>
       </div>
